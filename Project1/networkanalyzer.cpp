@@ -447,7 +447,35 @@ void NetworkAnalyzer::girvanNewman(int targetCount)
 		delete[] community;
 		return;
 	}
-
+	while (begcount < targetCount)
+	{
+		int curedgecount = tempAnalyzer.m_network.getEdgeCount();
+		if (curedgecount == 0)
+		{
+			break;
+		}
+		EdgeBetweenNum* newedges = new EdgeBetweenNum[curedgecount];
+		tempAnalyzer.initEdges(newedges);
+		tempAnalyzer.calculateEdgeBetNums(newedges, curedgecount);
+		int maxindex = tempAnalyzer.findMaxEdgeIndex(newedges, curedgecount);
+		if (maxindex == -1)
+		{
+			delete[] newedges;
+			break;
+		}
+		int startindex = newedges[maxindex].m_start;
+		int endindex = newedges[maxindex].m_end;
+		std::string starid = tempm_network.m_users.getUser(startindex)->getid();
+		std::string endid = tempm_network.m_users.getUser(endindex)->getid();
+		bool sentance = tempm_network.removeFriend(starid, endid);
+		delete[] newedges;
+		if (!sentance)
+		{
+			break;
+		}
+		begcount = tempAnalyzer.divideCommunity(community);
+	}
+	delete[] community;
 
 }
 

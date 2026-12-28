@@ -39,4 +39,5 @@ public:
 	void connectedComponents();
 	void commonFriends(const std::string& id1, const std::string& id2);
 	void recommendFriends(const std::string& id);
+	void girvanNewman(int targetCount);
 };
