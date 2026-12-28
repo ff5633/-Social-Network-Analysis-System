@@ -1,415 +1,227 @@
-﻿#include <cstdio>
-#include <cstring>
-#include <cstdlib>
-#include <cerrno>
-#include <iostream>
+﻿#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <errno.h>
 #include "filemanager.h"
 
-// 构造：关联网络并记录文件名
-FileManager::FileManager(SocialNetwork& network, const char* usersPath, const char* friendsPath)
-	: m_network(network)
+// 先读用户，再读好友。两份数据都正确才替换当前网络。
+int loadData(SocialNetwork* network)
 {
-	std::snprintf(m_usersPath, sizeof(m_usersPath), "%s", usersPath);
-	std::snprintf(m_friendsPath, sizeof(m_friendsPath), "%s", friendsPath);
-}
+	FILE* users = fopen("users.txt", "r");
+	int noUsers = (users == NULL && errno == ENOENT);
+	FILE* friends = fopen("friends.txt", "r");
+	int noFriends = (friends == NULL && errno == ENOENT);
 
-// 读取一行并去掉行尾换行符：返回 1=读到完整一行，0=到文件尾，-1=行过长未读全
-int FileManager::readLine(char* buffer, int size, FILE* fp, int& lineNo)
-{
-	++lineNo;
-	if (std::fgets(buffer, size, fp) == NULL)
+	if (noUsers && noFriends)
 	{
-		return std::ferror(fp) ? -1 : 0;
+		printf("尚无存档，请先添加用户。\n");
+		return 0;
 	}
-	// 兼容记事本保存的带 UTF-8 BOM 的文件
-	if (lineNo == 1 && std::strncmp(buffer, "\xEF\xBB\xBF", 3) == 0)
+	if (users == NULL || friends == NULL)
 	{
-		std::memmove(buffer, buffer + 3, std::strlen(buffer + 3) + 1);
+		printf("加载失败：无法打开 %s。\n", users == NULL ? "users.txt" : "friends.txt");
+		if (users != NULL) fclose(users);
+		if (friends != NULL) fclose(friends);
+		return -1;
 	}
-	size_t len = std::strlen(buffer);
-	if (len > 0 && buffer[len - 1] == '\n')
+
+	SocialNetwork temp;
+	char line[4096];
+	const char* error = NULL;
+
+	for (int i = 0; i < 2; ++i)
 	{
-		buffer[len - 1] = '\0';
-		if (len >= 2 && buffer[len - 2] == '\r')
+		FILE* fp = (i == 0) ? users : friends;
+		int lineNo = 0;
+		while (fgets(line, sizeof(line), fp) != NULL)
 		{
-			buffer[len - 2] = '\0';
-		}
-		return 1;
-	}
-	// 未读到换行：若已到文件尾则是最后一行（无换行），否则说明行过长未读全
-	if (std::feof(fp))
-	{
-		return 1;
-	}
-	return -1;
-}
+			++lineNo;
+			if (strchr(line, '\n') == NULL && !feof(fp))
+			{
+				error = "这一行太长";
+				break;
+			}
+			line[strcspn(line, "\r\n")] = '\0';
+			char* p = line;
+			// 跳过记事本可能写在文件开头的 UTF-8 标记
+			if (lineNo == 1 && strncmp(p, "\xEF\xBB\xBF", 3) == 0)
+			{
+				p += 3;
+			}
+			if (*p == '\0') continue;
 
-// 按 | 拆分一行，空字段也保留
-int FileManager::splitLine(char* line, char* fields[], int maxFields)
-{
-	int count = 0;
-	char* start = line;
-	char* p = line;
-	while (*p != '\0' && count < maxFields)
-	{
-		if (*p == '|')
+			// 把分隔符换成字符串结束符，保留空简介，例如 001|张三||2026-12-01
+			char* field[4];
+			int count = 1;
+			field[0] = p;
+			while (*p != '\0')
+			{
+				if (*p == '|')
+				{
+					if (count == 4)
+					{
+						error = "字段过多";
+						break;
+					}
+					*p = '\0';
+					field[count++] = p + 1;
+				}
+				++p;
+			}
+			if (error != NULL) break;
+
+			if (i == 0)
+			{
+				// 用户 ID | 用户名 | 简介 | 注册时间
+				if (count != 4 || field[0][0] == '\0' || strlen(field[0]) >= 256 ||
+					strpbrk(field[0], " \t") != NULL || field[1][0] == '\0' ||
+					field[1][0] == ' ' || field[1][0] == '\t' || field[3][0] == '\0')
+				{
+					error = "用户信息格式错误";
+					break;
+				}
+				if (!temp.addUser(User(field[0], field[1], field[2], field[3])))
+				{
+					error = "用户 ID 重复";
+					break;
+				}
+			}
+			else
+			{
+				// 用户 ID | 好友 ID | 建立关系的时间戳
+				if (count != 3 || field[0][0] == '\0' || field[1][0] == '\0')
+				{
+					error = "好友信息格式错误";
+					break;
+				}
+				if (temp.findIndex(field[0]) == -1 || temp.findIndex(field[1]) == -1)
+				{
+					error = "好友关系中的用户不存在";
+					break;
+				}
+				errno = 0;
+				time_t added = (time_t)strtoll(field[2], NULL, 10);
+				if (errno == ERANGE || field[2][0] == '\0' ||
+					strspn(field[2], "0123456789") != strlen(field[2]) || localtime(&added) == NULL)
+				{
+					error = "时间戳无效";
+					break;
+				}
+				if (!temp.addFriend(field[0], field[1], added))
+				{
+					error = "好友关系无效或重复";
+					break;
+				}
+			}
+		}
+		if (ferror(fp)) error = "文件读取出错";
+		if (error != NULL)
 		{
-			*p = '\0';
-			fields[count++] = start;
-			start = p + 1;
+			printf("加载失败：%s 第 %d 行，%s。\n", i == 0 ? "users.txt" : "friends.txt", lineNo, error);
+			break;
 		}
-		++p;
 	}
-	if (count < maxFields)
-	{
-		fields[count++] = start;
-	}
-	return count;
+	fclose(users);
+	fclose(friends);
+	if (error != NULL) return -1;
+
+	*network = temp;
+	printf("加载成功：共 %d 名用户，%d 条好友关系\n", network->getUsernum(), network->getEdgeCount());
+	return 1;
 }
 
-// 判断字符串是否全部由数字组成（非空）
-bool FileManager::isAllDigits(const char* s)
+// 写入临时文件，两个文件都写完并关闭成功后再替换旧存档。
+int saveData(SocialNetwork* network)
 {
-	if (s == NULL || *s == '\0')
+	FILE* users = fopen("users.txt.tmp", "w");
+	FILE* friends = fopen("friends.txt.tmp", "w");
+	if (users == NULL || friends == NULL)
 	{
-		return false;
-	}
-	for (const char* p = s; *p != '\0'; ++p)
-	{
-		if (*p < '0' || *p > '9')
+		if (users != NULL)
 		{
-			return false;
+			fclose(users);
+			remove("users.txt.tmp");
 		}
+		if (friends != NULL)
+		{
+			fclose(friends);
+			remove("friends.txt.tmp");
+		}
+		printf("保存失败：无法创建临时文件，修改仍在内存中。\n");
+		return 0;
 	}
-	return true;
-}
 
-// 判断文件是否存在
-bool FileManager::fileExists(const char* path)
-{
-	FILE* fp = NULL;
-	int error = fopen_s(&fp, path, "rb");
-	if (fp != NULL)
+	int ok = 1;
+	int n = network->getUsernum();
+	for (int i = 0; i < n && ok; ++i)
 	{
-		std::fclose(fp);
-	}
-	// 没有读取权限也不能当成首次运行
-	return error != ENOENT;
-}
-
-// 数据文件是否存在
-bool FileManager::dataFilesExist() const
-{
-	return fileExists(m_usersPath) || fileExists(m_friendsPath);
-}
-
-// 将用户数据写入文件（ID|用户名|简介|注册时间）
-bool FileManager::writeUsersToFile(const char* path)
-{
-	FILE* fp = NULL;
-	if (fopen_s(&fp, path, "w") != 0)
-	{
-		return false;
-	}
-	bool ok = true;
-	int num = m_network.getUsernum();
-	for (int i = 0; i < num; ++i)
-	{
-		const User* user = m_network.getUser(i);
-		if (std::fprintf(fp, "%s|%s|%s|%s\n",
-			user->getid().c_str(), user->getname().c_str(),
+		const User* user = network->getUser(i);
+		if (fprintf(users, "%s|%s|%s|%s\n", user->getid().c_str(), user->getname().c_str(),
 			user->getoutline().c_str(), user->getregtime().c_str()) < 0)
 		{
-			ok = false;
+			ok = 0;
 			break;
 		}
-	}
-	if (std::fclose(fp) != 0)
-	{
-		ok = false;
-	}
-	return ok;
-}
 
-// 将好友数据写入文件（ID1|ID2|时间戳，每条无向边只保存一次）
-bool FileManager::writeFriendsToFile(const char* path)
-{
-	FILE* fp = NULL;
-	if (fopen_s(&fp, path, "w") != 0)
-	{
-		return false;
-	}
-	bool ok = true;
-	int num = m_network.getUsernum();
-	for (int i = 0; i < num; ++i)
-	{
-		const User* user = m_network.getUser(i);
-		int friendCount = m_network.getFriendCount(i);
-		for (int k = 0; k < friendCount; ++k)
+		int count = network->getFriendCount(i);
+		for (int k = 0; k < count; ++k)
 		{
-			std::string friendid;
-			std::time_t addtime = 0;
-			if (!m_network.getFriendAt(i, k, friendid, addtime))
+			std::string friendId;
+			time_t added;
+			if (!network->getFriendAt(i, k, friendId, added))
 			{
-				ok = false;
+				ok = 0;
 				break;
 			}
-			int j = m_network.findIndex(friendid);
-			if (j == -1)
+			int j = network->findIndex(friendId);
+			if (j < 0)
 			{
-				ok = false;
+				ok = 0;
 				break;
 			}
-			if (i >= j)
+			// 双方链表都有这条记录，只保存下标较小的一方。
+			if (i < j && fprintf(friends, "%s|%s|%lld\n",
+				user->getid().c_str(), friendId.c_str(), (long long)added) < 0)
 			{
-				continue;  // 只保存 i < j 的无向边一次
-			}
-			if (std::fprintf(fp, "%s|%s|%lld\n",
-				user->getid().c_str(), friendid.c_str(), (long long)addtime) < 0)
-			{
-				ok = false;
+				ok = 0;
 				break;
 			}
 		}
-		if (!ok)
-		{
-			break;
-		}
 	}
-	if (std::fclose(fp) != 0)
-	{
-		ok = false;
-	}
-	return ok;
-}
+	if (fclose(users) != 0) ok = 0;
+	if (fclose(friends) != 0) ok = 0;
 
-// 从文件加载数据
-bool FileManager::load()
-{
-	// 先加载到临时网络，全部合法后再替换，失败则保留原网络
-	SocialNetwork temp;
-
-	// 第一步：读用户
-	FILE* fusers = NULL;
-	if (fopen_s(&fusers, m_usersPath, "r") != 0)
+	// 首次保存时没有旧文件。替换失败时，用备份恢复原来的两份文件。
+	int userBackup = 0, friendBackup = 0, userReplaced = 0;
+	if (ok)
 	{
-		std::cout << "加载失败：无法打开用户文件 " << m_usersPath << std::endl;
-		return false;
+		userBackup = (rename("users.txt", "users.txt.bak") == 0);
+		if (!userBackup && errno != ENOENT) ok = 0;
 	}
-	char line[4096];
-	int lineNo = 0;
-	bool ok = true;
-	int r = 0;
-	while ((r = FileManager::readLine(line, 4096, fusers, lineNo)) == 1)
+	if (ok)
 	{
-		if (line[0] == '\0')
-		{
-			continue;  // 跳过空行
-		}
-		char* fields[8];
-		int n = FileManager::splitLine(line, fields, 8);
-		if (n != 4)
-		{
-			std::cout << "加载失败：文件 " << m_usersPath << " 第 " << lineNo
-				<< " 行字段数错误（应为 4 个字段）" << std::endl;
-			ok = false;
-			break;
-		}
-		const char* id = fields[0];
-		const char* name = fields[1];
-		const char* outline = fields[2];
-		const char* regtime = fields[3];
-		if (id[0] == '\0' || std::strpbrk(id, " \t") != NULL || std::strlen(id) >= 256 ||
-			name[0] == '\0' || name[0] == ' ' || name[0] == '\t' || regtime[0] == '\0')
-		{
-			std::cout << "加载失败：文件 " << m_usersPath << " 第 " << lineNo
-				<< " 行的 ID、用户名或注册时间无效" << std::endl;
-			ok = false;
-			break;
-		}
-		// 由 char* 构造 std::string 交给网络层
-		if (!temp.addUser(User(id, name, outline, regtime)))
-		{
-			std::cout << "加载失败：文件 " << m_usersPath << " 第 " << lineNo
-				<< " 行存在重复 ID：" << id << std::endl;
-			ok = false;
-			break;
-		}
+		friendBackup = (rename("friends.txt", "friends.txt.bak") == 0);
+		if (!friendBackup && errno != ENOENT) ok = 0;
 	}
-	std::fclose(fusers);
+	if (ok)
+	{
+		userReplaced = (rename("users.txt.tmp", "users.txt") == 0);
+		if (!userReplaced || rename("friends.txt.tmp", "friends.txt") != 0) ok = 0;
+	}
 	if (!ok)
 	{
-		return false;  // 保留原网络
+		if (userReplaced) remove("users.txt");
+		if (userBackup) rename("users.txt.bak", "users.txt");
+		if (friendBackup) rename("friends.txt.bak", "friends.txt");
+		remove("users.txt.tmp");
+		remove("friends.txt.tmp");
+		printf("保存失败，修改仍在内存中，请检查数据文件和备份文件。\n");
+		return 0;
 	}
-	if (r == -1)
-	{
-		std::cout << "加载失败：文件 " << m_usersPath << " 第 " << lineNo << " 行过长或读取出错" << std::endl;
-		return false;
-	}
-
-	// 第二步：读好友关系
-	FILE* ffriends = NULL;
-	if (fopen_s(&ffriends, m_friendsPath, "r") != 0)
-	{
-		std::cout << "加载失败：无法打开好友文件 " << m_friendsPath << std::endl;
-		return false;
-	}
-	lineNo = 0;
-	r = 0;
-	while ((r = FileManager::readLine(line, 4096, ffriends, lineNo)) == 1)
-	{
-		if (line[0] == '\0')
-		{
-			continue;
-		}
-		char* fields[8];
-		int n = FileManager::splitLine(line, fields, 8);
-		if (n != 3)
-		{
-			std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo
-				<< " 行字段数错误（应为 3 个字段）" << std::endl;
-			ok = false;
-			break;
-		}
-		const char* id1 = fields[0];
-		const char* id2 = fields[1];
-		const char* tstr = fields[2];
-		if (id1[0] == '\0' || id2[0] == '\0')
-		{
-			std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo
-				<< " 行存在空 ID" << std::endl;
-			ok = false;
-			break;
-		}
-		if (temp.findIndex(id1) == -1 || temp.findIndex(id2) == -1)
-		{
-			std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo
-				<< " 行存在未知端点：" << id1 << " 或 " << id2 << std::endl;
-			ok = false;
-			break;
-		}
-		errno = 0;
-		long long seconds = std::strtoll(tstr, NULL, 10);
-		std::time_t addtime = (std::time_t)seconds;
-		std::tm date;
-		if (errno == ERANGE || !FileManager::isAllDigits(tstr) || localtime_s(&date, &addtime) != 0)
-		{
-			std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo
-				<< " 行时间戳无效：" << tstr << std::endl;
-			ok = false;
-			break;
-		}
-		if (!temp.addFriend(id1, id2, addtime))
-		{
-			std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo
-				<< " 行好友关系无效或重复" << std::endl;
-			ok = false;
-			break;
-		}
-	}
-	std::fclose(ffriends);
-	if (!ok)
-	{
-		return false;  // 保留原网络
-	}
-	if (r == -1)
-	{
-		std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo << " 行过长或读取出错" << std::endl;
-		return false;
-	}
-
-	// 全部合法，替换当前网络
-	m_network = temp;
-	std::cout << "加载成功：共 " << m_network.getUsernum() << " 名用户，"
-		<< m_network.getEdgeCount() << " 条好友关系" << std::endl;
-	return true;
-}
-
-// 保存数据到文件
-bool FileManager::save()
-{
-	char usersTmp[260];
-	char friendsTmp[260];
-	char usersBak[260];
-	char friendsBak[260];
-	std::snprintf(usersTmp, sizeof(usersTmp), "%s.tmp", m_usersPath);
-	std::snprintf(friendsTmp, sizeof(friendsTmp), "%s.tmp", m_friendsPath);
-	std::snprintf(usersBak, sizeof(usersBak), "%s.bak", m_usersPath);
-	std::snprintf(friendsBak, sizeof(friendsBak), "%s.bak", m_friendsPath);
-
-	// 第一步：写入临时文件
-	if (!writeUsersToFile(usersTmp))
-	{
-		std::remove(usersTmp);
-		std::cout << "保存失败：写入用户临时文件失败" << std::endl;
-		return false;
-	}
-	if (!writeFriendsToFile(friendsTmp))
-	{
-		std::remove(friendsTmp);
-		std::cout << "保存失败：写入好友临时文件失败" << std::endl;
-		std::remove(usersTmp);
-		return false;
-	}
-
-	// 第二步：备份旧文件
-	std::remove(usersBak);
-	std::remove(friendsBak);
-	bool hadUsers = fileExists(m_usersPath);
-	bool hadFriends = fileExists(m_friendsPath);
-	if (hadUsers && std::rename(m_usersPath, usersBak) != 0)
-	{
-		std::cout << "保存失败：备份用户文件失败" << std::endl;
-		std::remove(usersTmp);
-		std::remove(friendsTmp);
-		return false;
-	}
-	if (hadFriends && std::rename(m_friendsPath, friendsBak) != 0)
-	{
-		std::cout << "保存失败：备份好友文件失败" << std::endl;
-		if (hadUsers)
-		{
-			std::rename(usersBak, m_usersPath);
-		}
-		std::remove(usersTmp);
-		std::remove(friendsTmp);
-		return false;
-	}
-
-	// 第三步：用临时文件替换
-	if (std::rename(usersTmp, m_usersPath) != 0)
-	{
-		std::cout << "保存失败：替换用户文件失败，已恢复备份" << std::endl;
-		if (hadUsers)
-		{
-			std::rename(usersBak, m_usersPath);
-		}
-		if (hadFriends)
-		{
-			std::rename(friendsBak, m_friendsPath);
-		}
-		std::remove(friendsTmp);
-		return false;
-	}
-	if (std::rename(friendsTmp, m_friendsPath) != 0)
-	{
-		std::cout << "保存失败：替换好友文件失败，已恢复备份" << std::endl;
-		std::remove(m_usersPath);
-		if (hadUsers)
-		{
-			std::rename(usersBak, m_usersPath);
-		}
-		if (hadFriends)
-		{
-			std::rename(friendsBak, m_friendsPath);
-		}
-		return false;
-	}
-
-	// 第四步：删除备份
-	std::remove(usersBak);
-	std::remove(friendsBak);
-	std::cout << "保存成功：共 " << m_network.getUsernum() << " 名用户，"
-		<< m_network.getEdgeCount() << " 条好友关系" << std::endl;
-	return true;
+	if (userBackup) remove("users.txt.bak");
+	if (friendBackup) remove("friends.txt.bak");
+	printf("保存成功：共 %d 名用户，%d 条好友关系\n", n, network->getEdgeCount());
+	return 1;
 }

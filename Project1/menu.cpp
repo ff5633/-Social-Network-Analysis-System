@@ -4,6 +4,7 @@
 #include <cerrno>
 #include <ctime>
 #include "menu.h"
+#include "filemanager.h"
 #include "tools.h"
 
 // 读取一行输入到 char 缓冲
@@ -129,7 +130,7 @@ void Menu::userMenu()
 			if (m_network.addUser(User(id, name, outline, regtime)))
 			{
 				std::cout << "添加用户成功。" << std::endl;
-				saveChanges();
+				m_saved = saveData(&m_network);
 			}
 			else
 			{
@@ -161,7 +162,7 @@ void Menu::userMenu()
 				if (m_network.removeUser(id))
 				{
 					std::cout << "删除用户成功。" << std::endl;
-					saveChanges();
+					m_saved = saveData(&m_network);
 				}
 				else
 				{
@@ -220,7 +221,7 @@ void Menu::friendMenu()
 			if (m_network.addFriend(id1, id2))
 			{
 				std::cout << "建立好友关系成功。" << std::endl;
-				saveChanges();
+				m_saved = saveData(&m_network);
 			}
 			else
 			{
@@ -242,7 +243,7 @@ void Menu::friendMenu()
 			if (m_network.removeFriend(id1, id2))
 			{
 				std::cout << "解除好友关系成功。" << std::endl;
-				saveChanges();
+				m_saved = saveData(&m_network);
 			}
 			else
 			{
@@ -374,15 +375,6 @@ void Menu::analysisMenu()
 	}
 }
 
-void Menu::saveChanges()
-{
-	m_saved = m_filemanager.save();
-	if (!m_saved)
-	{
-		std::cout << "修改仍在内存中，请在数据管理中重试保存。" << std::endl;
-	}
-}
-
 // 数据管理子菜单
 void Menu::dataMenu()
 {
@@ -400,7 +392,7 @@ void Menu::dataMenu()
 		}
 		else if (choice == 1)
 		{
-			if (m_filemanager.save())
+			if (saveData(&m_network))
 			{
 				m_saved = true;
 			}
@@ -417,13 +409,13 @@ void Menu::dataMenu()
 					continue;
 				}
 			}
-			if (m_filemanager.load())
+			if (loadData(&m_network) == 1)
 			{
 				m_saved = true;
 			}
 			else
 			{
-				std::cout << "加载失败，已保留当前网络数据。" << std::endl;
+				std::cout << "未加载数据，已保留当前网络。" << std::endl;
 			}
 		}
 	}
@@ -446,7 +438,7 @@ bool Menu::confirmSaveBeforeExit()
 		}
 		if (std::strcmp(ans, "y") == 0 || std::strcmp(ans, "Y") == 0)
 		{
-			if (m_filemanager.save())
+			if (saveData(&m_network))
 			{
 				m_saved = true;
 				return true;
@@ -468,17 +460,17 @@ bool Menu::confirmSaveBeforeExit()
 	}
 }
 
-// 构造：关联网络与分析器，并创建文件管理器
+// 构造：关联网络与分析器
 Menu::Menu(SocialNetwork& network, NetworkAnalyzer& analyzer)
-	: m_network(network), m_analyzer(analyzer), m_filemanager(network), m_saved(true)
+	: m_network(network), m_analyzer(analyzer), m_saved(true)
 {
 }
 
 // 启动并进入主循环
 void Menu::run()
 {
-	// 启动时自动加载已有数据（首次运行无数据文件则跳过）
-	if (m_filemanager.dataFilesExist() && !m_filemanager.load())
+	// 首次运行没有存档时，直接进入菜单
+	if (loadData(&m_network) < 0)
 	{
 		// 不用空网络覆盖读取失败的文件
 		std::cout << "请检查 users.txt 和 friends.txt 后重新启动。原文件已保留。" << std::endl;
