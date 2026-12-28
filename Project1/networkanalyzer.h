@@ -33,6 +33,7 @@ private:
 	int findMaxEdgeIndex(const EdgeBetweenNum* edges, int edgecount) const;
 	void communityDFS(int index, int* community, int communityId);
 	int divideCommunity(int* community);
+	void showCommunityResult(const int* community, int communitycount);
 public:
 	NetworkAnalyzer(SocialNetwork& network): m_network(network){}
 	void shortestPath(const std::string& startid, const std::string& endid);

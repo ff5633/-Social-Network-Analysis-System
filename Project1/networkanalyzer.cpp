@@ -475,10 +475,61 @@ void NetworkAnalyzer::girvanNewman(int targetCount)
 		}
 		begcount = tempAnalyzer.divideCommunity(community);
 	}
+	if (begcount == targetCount)
+	{
+		std::cout << "\t\tGN社区发现分析结果\t\t" << std::endl;
+		tempAnalyzer.showCommunityResult(community, begcount);
+	}
+	else
+	{
+		std::cout << "社区划分失败，目标社区数量大于当前连通分量数量" << std::endl;
+	}
 	delete[] community;
 
 }
-
+//社区划分结果的展示与分析
+void NetworkAnalyzer::showCommunityResult(const int* community,int communitycount)
+{
+	if (community == NULL || communitycount <= 0)
+	{
+		return;
+	}
+	int usernum = m_network.getUsernum();
+	int maxcount = 0;
+	int mincount = usernum;
+	std::cout << "用户总数: " << usernum << std::endl;
+	std::cout << "社区总数: " << communitycount << std::endl;
+	for (int i = 0; i < communitycount; ++i)
+	{
+		int count = 0;
+		std::cout << "-----------社区" << i+1 << "----------------" << std::endl;
+		std::cout << "用户ID\t  " << " 用户名" << std::endl;
+		for (int j = 0; j < usernum; ++j)
+		{
+			if (community[j] == i)
+			{
+				User* user = m_network.m_users.getUser(j);
+				std::cout << user->getid() << "\t  " << user->getname() << std::endl;
+				++count;
+			}
+		}
+		std::cout << std::endl;
+		std::cout << "社区成员数量: " << count << std::endl;
+		std::cout << std::endl;
+		if (count > maxcount)
+		{
+			maxcount = count;
+		}
+		if (count < mincount)
+		{
+			mincount = count;
+		}
+	}
+	std::cout << "------------统计信息---------------" << std::endl;
+	std::cout << "最大社区成员数量: " << maxcount << std::endl;
+	std::cout << "最小社区成员数量: " << mincount << std::endl;
+	std::cout << "平均社区成员数量: " << (double)usernum / communitycount << std::endl;
+}
 
 //共同好友推荐函数
 void NetworkAnalyzer::recommendFriends(const std::string& id)
