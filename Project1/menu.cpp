@@ -1,6 +1,7 @@
 ﻿#include <iostream>
 #include <cstring>
-#include <cstdio>
+#include <cstdlib>
+#include <cerrno>
 #include <ctime>
 #include "menu.h"
 #include "tools.h"
@@ -8,63 +9,38 @@
 // 读取一行输入到 char 缓冲
 bool Menu::readInput(char* buffer, int size)
 {
-	std::cin.getline(buffer, size);
-	if (std::cin.fail())
+	while (!std::cin.getline(buffer, size))
 	{
-		if (std::cin.eof())
+		if (std::cin.eof() || std::cin.bad())
 		{
 			buffer[0] = '\0';
 			return false;
 		}
-		// 输入过长：清空残留并截断处理
+		// 丢弃整行，避免把过长的 ID 截断成另一个用户的 ID
 		std::cin.clear();
 		while (std::cin.get() != '\n' && !std::cin.eof())
 		{
 		}
+		std::cout << "输入过长，请重新输入：";
 	}
 	return true;
-}
-
-// 判断字符串是否包含字符 ch
-static bool containsChar(const char* s, char ch)
-{
-	if (s == NULL)
-	{
-		return false;
-	}
-	for (const char* p = s; *p != '\0'; ++p)
-	{
-		if (*p == ch)
-		{
-			return true;
-		}
-	}
-	return false;
 }
 
 // 读取并校验用户 ID
 bool Menu::inputId(const char* prompt, char* id, int size)
 {
-	char temp[256];
 	while (true)
 	{
 		std::cout << prompt;
-		if (!readInput(temp, 256))
+		if (!readInput(id, size))
 		{
 			return false;
 		}
-		if (temp[0] == '\0')
+		if (id[0] == '\0' || std::strpbrk(id, " \t|") != NULL)
 		{
-			std::cout << "ID 不能为空，请重新输入。" << std::endl;
+			std::cout << "ID 不能为空，也不能包含空格或竖线。" << std::endl;
 			continue;
 		}
-		if (containsChar(temp, '|'))
-		{
-			std::cout << "ID 不能包含竖线 |，请重新输入。" << std::endl;
-			continue;
-		}
-		std::strncpy(id, temp, size - 1);
-		id[size - 1] = '\0';
 		return true;
 	}
 }
@@ -72,55 +48,41 @@ bool Menu::inputId(const char* prompt, char* id, int size)
 // 读取并校验用户名
 bool Menu::inputName(const char* prompt, char* name, int size)
 {
-	char temp[256];
 	while (true)
 	{
 		std::cout << prompt;
-		if (!readInput(temp, 256))
+		if (!readInput(name, size))
 		{
 			return false;
 		}
-		if (temp[0] == '\0')
+		if (name[0] == '\0' || name[0] == ' ' || name[0] == '\t' || std::strchr(name, '|') != NULL)
 		{
-			std::cout << "用户名不能为空，请重新输入。" << std::endl;
+			std::cout << "用户名不能为空、以空白开头或包含竖线。" << std::endl;
 			continue;
 		}
-		if (temp[0] == ' ')
-		{
-			std::cout << "用户名不能以空格开头，请重新输入。" << std::endl;
-			continue;
-		}
-		if (containsChar(temp, '|'))
-		{
-			std::cout << "用户名不能包含竖线 |，请重新输入。" << std::endl;
-			continue;
-		}
-		std::strncpy(name, temp, size - 1);
-		name[size - 1] = '\0';
 		return true;
 	}
 }
 
-// 读取并校验菜单选项
+// 菜单选项和目标社区数都可以是多位整数
 int Menu::inputChoice(int maxChoice)
 {
-	char temp[256];
+	char temp[32];
 	while (true)
 	{
-		std::cout << "请输入选项（0-" << maxChoice << "）：";
-		if (!readInput(temp, 256))
+		std::cout << "请输入数字（0-" << maxChoice << "）：";
+		if (!readInput(temp, sizeof(temp)))
 		{
-			return 0;  // EOF 视为返回/退出
+			return 0;
 		}
-		if (std::strlen(temp) == 1 && temp[0] >= '0' && temp[0] <= '9')
+		char* end;
+		errno = 0;
+		long value = std::strtol(temp, &end, 10);
+		if (temp[0] >= '0' && temp[0] <= '9' && *end == '\0' && errno == 0 && value <= maxChoice)
 		{
-			int c = temp[0] - '0';
-			if (c >= 0 && c <= maxChoice)
-			{
-				return c;
-			}
+			return (int)value;
 		}
-		std::cout << "无效的菜单项，请重新输入。" << std::endl;
+		std::cout << "输入无效，请重新输入。" << std::endl;
 	}
 }
 
@@ -133,8 +95,9 @@ void Menu::userMenu()
 		std::cout << "========== 用户管理 ==========" << std::endl;
 		std::cout << "1. 添加用户" << std::endl;
 		std::cout << "2. 删除用户" << std::endl;
+		std::cout << "3. 查看所有用户" << std::endl;
 		std::cout << "0. 返回上一级" << std::endl;
-		int choice = inputChoice(2);
+		int choice = inputChoice(3);
 		if (choice == 0)
 		{
 			return;
@@ -157,7 +120,7 @@ void Menu::userMenu()
 			{
 				return;
 			}
-			if (containsChar(outline, '|'))
+			if (std::strchr(outline, '|') != NULL)
 			{
 				std::cout << "添加失败：个人简介不能包含竖线 |，请重试。" << std::endl;
 				continue;
@@ -165,8 +128,8 @@ void Menu::userMenu()
 			std::string regtime = formatTime(std::time(NULL));
 			if (m_network.addUser(User(id, name, outline, regtime)))
 			{
-				m_saved = false;
 				std::cout << "添加用户成功。" << std::endl;
+				saveChanges();
 			}
 			else
 			{
@@ -197,8 +160,8 @@ void Menu::userMenu()
 			{
 				if (m_network.removeUser(id))
 				{
-					m_saved = false;
 					std::cout << "删除用户成功。" << std::endl;
+					saveChanges();
 				}
 				else
 				{
@@ -208,6 +171,19 @@ void Menu::userMenu()
 			else
 			{
 				std::cout << "已取消删除。" << std::endl;
+			}
+		}
+		else if (choice == 3)
+		{
+			int n = m_network.getUsernum();
+			std::cout << "用户总数：" << n << std::endl;
+			for (int i = 0; i < n; ++i)
+			{
+				const User* user = m_network.getUser(i);
+				std::cout << user->getid() << "  " << user->getname()
+					<< "  好友数：" << m_network.getFriendCount(i)
+					<< "  简介：" << user->getoutline()
+					<< "  注册时间：" << user->getregtime() << std::endl;
 			}
 		}
 	}
@@ -243,8 +219,8 @@ void Menu::friendMenu()
 			}
 			if (m_network.addFriend(id1, id2))
 			{
-				m_saved = false;
 				std::cout << "建立好友关系成功。" << std::endl;
+				saveChanges();
 			}
 			else
 			{
@@ -265,8 +241,8 @@ void Menu::friendMenu()
 			}
 			if (m_network.removeFriend(id1, id2))
 			{
-				m_saved = false;
 				std::cout << "解除好友关系成功。" << std::endl;
+				saveChanges();
 			}
 			else
 			{
@@ -337,6 +313,11 @@ void Menu::queryMenu()
 				std::cout << "查询失败：用户不存在，请核对输入。" << std::endl;
 				continue;
 			}
+			if (std::strcmp(id1, id2) == 0)
+			{
+				std::cout << "请指定两个不同的用户。" << std::endl;
+				continue;
+			}
 			m_analyzer.commonFriends(id1, id2);
 		}
 		else if (choice == 3)
@@ -364,21 +345,41 @@ void Menu::analysisMenu()
 		std::cout << std::endl;
 		std::cout << "========== 网络分析 ==========" << std::endl;
 		std::cout << "1. 连通分量分析" << std::endl;
+		std::cout << "2. GN 社区划分和社区间连接密度" << std::endl;
 		std::cout << "0. 返回上一级" << std::endl;
-		int choice = inputChoice(1);
+		int choice = inputChoice(2);
 		if (choice == 0)
 		{
 			return;
 		}
-		else if (choice == 1)
+		int n = m_network.getUsernum();
+		if (n == 0)
 		{
-			if (m_network.getUsernum() == 0)
-			{
-				std::cout << "当前网络没有用户，无法分析。" << std::endl;
-				continue;
-			}
+			std::cout << "当前网络没有用户，无法分析。" << std::endl;
+			continue;
+		}
+		if (choice == 1)
+		{
 			m_analyzer.connectedComponents();
 		}
+		else
+		{
+			std::cout << "目标社区数（0 取消）" << std::endl;
+			int target = inputChoice(n);
+			if (target > 0)
+			{
+				m_analyzer.girvanNewman(target);
+			}
+		}
+	}
+}
+
+void Menu::saveChanges()
+{
+	m_saved = m_filemanager.save();
+	if (!m_saved)
+	{
+		std::cout << "修改仍在内存中，请在数据管理中重试保存。" << std::endl;
 	}
 }
 
@@ -406,6 +407,16 @@ void Menu::dataMenu()
 		}
 		else if (choice == 2)
 		{
+			if (!m_saved)
+			{
+				std::cout << "重新加载会丢失未保存的修改，确认加载？(y/n)：";
+				char answer[16];
+				if (!readInput(answer, sizeof(answer)) ||
+					(std::strcmp(answer, "y") != 0 && std::strcmp(answer, "Y") != 0))
+				{
+					continue;
+				}
+			}
 			if (m_filemanager.load())
 			{
 				m_saved = true;
@@ -467,12 +478,11 @@ Menu::Menu(SocialNetwork& network, NetworkAnalyzer& analyzer)
 void Menu::run()
 {
 	// 启动时自动加载已有数据（首次运行无数据文件则跳过）
-	if (m_filemanager.dataFilesExist())
+	if (m_filemanager.dataFilesExist() && !m_filemanager.load())
 	{
-		if (m_filemanager.load())
-		{
-			m_saved = true;
-		}
+		// 不用空网络覆盖读取失败的文件
+		std::cout << "请检查 users.txt 和 friends.txt 后重新启动。原文件已保留。" << std::endl;
+		return;
 	}
 
 	while (true)

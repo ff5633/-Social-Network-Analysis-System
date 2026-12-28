@@ -1,19 +1,11 @@
-﻿#include "socialnetwork.h"
-#include "networkanalyzer.h"
+﻿#include <cstdlib>
 #include "menu.h"
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
-
-// 程序入口：创建网络数据与分析器，进入菜单主循环
 int main()
 {
-#ifdef _WIN32
-	// 统一控制台为 UTF-8，保证中文提示与文件名正常显示
-	SetConsoleOutputCP(CP_UTF8);
-	SetConsoleCP(CP_UTF8);
-#endif
+	// Windows 控制台和数据文件统一使用 UTF-8
+	std::system("chcp 65001 <nul >nul");
+
 	SocialNetwork network;
 	NetworkAnalyzer analyzer(network);
 	Menu menu(network, analyzer);

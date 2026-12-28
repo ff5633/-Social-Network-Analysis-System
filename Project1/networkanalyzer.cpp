@@ -1,6 +1,7 @@
 #include"networkanalyzer.h"
 #include"seqstack.h"
 #include<iostream>
+#include<cstdio>
 
 //社交网络最短路径分析
 void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string& endid)
@@ -576,11 +577,11 @@ void NetworkAnalyzer::showCommunityDensity(const int* community, int communityco
 					}
 				}
 			}
-			int maxedge = communitysize[i] * communitysize[j];
+			long long maxedge = 1LL * communitysize[i] * communitysize[j];
 			std::cout << "社区" << i + 1 << "--社区" << j + 1 << std::endl;
 			std::cout << "实际连接数量:" << edgecount << std::endl;
 			std::cout << "最大连接数量:" << maxedge << std::endl;
-			printf("%.2lf%\n", (double)edgecount / maxedge * 100);
+			std::printf("社区连接密度: %.2f%%\n", 100.0 * edgecount / maxedge);
 			std::cout << std::endl;
 
 		}

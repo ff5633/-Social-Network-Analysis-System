@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <cstdio>
 #include "socialnetwork.h"
 #include "networkanalyzer.h"
 #include "filemanager.h"
@@ -28,6 +27,8 @@ private:
 	void queryMenu();
 	void analysisMenu();
 	void dataMenu();
+	// 修改成功后立即保存，失败时保留未保存状态
+	void saveChanges();
 	// 退出前的保存确认（返回 true 表示可以退出）
 	bool confirmSaveBeforeExit();
 

@@ -1,6 +1,7 @@
 ﻿#include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include <cerrno>
 #include <iostream>
 #include "filemanager.h"
 
@@ -8,10 +9,8 @@
 FileManager::FileManager(SocialNetwork& network, const char* usersPath, const char* friendsPath)
 	: m_network(network)
 {
-	std::strncpy(m_usersPath, usersPath, 255);
-	m_usersPath[255] = '\0';
-	std::strncpy(m_friendsPath, friendsPath, 255);
-	m_friendsPath[255] = '\0';
+	std::snprintf(m_usersPath, sizeof(m_usersPath), "%s", usersPath);
+	std::snprintf(m_friendsPath, sizeof(m_friendsPath), "%s", friendsPath);
 }
 
 // 读取一行并去掉行尾换行符：返回 1=读到完整一行，0=到文件尾，-1=行过长未读全
@@ -20,7 +19,12 @@ int FileManager::readLine(char* buffer, int size, FILE* fp, int& lineNo)
 	++lineNo;
 	if (std::fgets(buffer, size, fp) == NULL)
 	{
-		return 0;
+		return std::ferror(fp) ? -1 : 0;
+	}
+	// 兼容记事本保存的带 UTF-8 BOM 的文件
+	if (lineNo == 1 && std::strncmp(buffer, "\xEF\xBB\xBF", 3) == 0)
+	{
+		std::memmove(buffer, buffer + 3, std::strlen(buffer + 3) + 1);
 	}
 	size_t len = std::strlen(buffer);
 	if (len > 0 && buffer[len - 1] == '\n')
@@ -83,13 +87,14 @@ bool FileManager::isAllDigits(const char* s)
 // 判断文件是否存在
 bool FileManager::fileExists(const char* path)
 {
-	FILE* fp = std::fopen(path, "rb");
+	FILE* fp = NULL;
+	int error = fopen_s(&fp, path, "rb");
 	if (fp != NULL)
 	{
 		std::fclose(fp);
-		return true;
 	}
-	return false;
+	// 没有读取权限也不能当成首次运行
+	return error != ENOENT;
 }
 
 // 数据文件是否存在
@@ -101,8 +106,8 @@ bool FileManager::dataFilesExist() const
 // 将用户数据写入文件（ID|用户名|简介|注册时间）
 bool FileManager::writeUsersToFile(const char* path)
 {
-	FILE* fp = std::fopen(path, "w");
-	if (fp == NULL)
+	FILE* fp = NULL;
+	if (fopen_s(&fp, path, "w") != 0)
 	{
 		return false;
 	}
@@ -129,8 +134,8 @@ bool FileManager::writeUsersToFile(const char* path)
 // 将好友数据写入文件（ID1|ID2|时间戳，每条无向边只保存一次）
 bool FileManager::writeFriendsToFile(const char* path)
 {
-	FILE* fp = std::fopen(path, "w");
-	if (fp == NULL)
+	FILE* fp = NULL;
+	if (fopen_s(&fp, path, "w") != 0)
 	{
 		return false;
 	}
@@ -146,10 +151,16 @@ bool FileManager::writeFriendsToFile(const char* path)
 			std::time_t addtime = 0;
 			if (!m_network.getFriendAt(i, k, friendid, addtime))
 			{
-				continue;
+				ok = false;
+				break;
 			}
 			int j = m_network.findIndex(friendid);
-			if (j == -1 || i >= j)
+			if (j == -1)
+			{
+				ok = false;
+				break;
+			}
+			if (i >= j)
 			{
 				continue;  // 只保存 i < j 的无向边一次
 			}
@@ -179,8 +190,8 @@ bool FileManager::load()
 	SocialNetwork temp;
 
 	// 第一步：读用户
-	FILE* fusers = std::fopen(m_usersPath, "r");
-	if (fusers == NULL)
+	FILE* fusers = NULL;
+	if (fopen_s(&fusers, m_usersPath, "r") != 0)
 	{
 		std::cout << "加载失败：无法打开用户文件 " << m_usersPath << std::endl;
 		return false;
@@ -208,10 +219,11 @@ bool FileManager::load()
 		const char* name = fields[1];
 		const char* outline = fields[2];
 		const char* regtime = fields[3];
-		if (id[0] == '\0' || name[0] == '\0')
+		if (id[0] == '\0' || std::strpbrk(id, " \t") != NULL || std::strlen(id) >= 256 ||
+			name[0] == '\0' || name[0] == ' ' || name[0] == '\t' || regtime[0] == '\0')
 		{
 			std::cout << "加载失败：文件 " << m_usersPath << " 第 " << lineNo
-				<< " 行存在空 ID 或空用户名" << std::endl;
+				<< " 行的 ID、用户名或注册时间无效" << std::endl;
 			ok = false;
 			break;
 		}
@@ -231,13 +243,13 @@ bool FileManager::load()
 	}
 	if (r == -1)
 	{
-		std::cout << "加载失败：文件 " << m_usersPath << " 第 " << lineNo << " 行过长，未完整读取" << std::endl;
+		std::cout << "加载失败：文件 " << m_usersPath << " 第 " << lineNo << " 行过长或读取出错" << std::endl;
 		return false;
 	}
 
 	// 第二步：读好友关系
-	FILE* ffriends = std::fopen(m_friendsPath, "r");
-	if (ffriends == NULL)
+	FILE* ffriends = NULL;
+	if (fopen_s(&ffriends, m_friendsPath, "r") != 0)
 	{
 		std::cout << "加载失败：无法打开好友文件 " << m_friendsPath << std::endl;
 		return false;
@@ -276,14 +288,18 @@ bool FileManager::load()
 			ok = false;
 			break;
 		}
-		if (!FileManager::isAllDigits(tstr))
+		errno = 0;
+		long long seconds = std::strtoll(tstr, NULL, 10);
+		std::time_t addtime = (std::time_t)seconds;
+		std::tm date;
+		if (errno == ERANGE || !FileManager::isAllDigits(tstr) || localtime_s(&date, &addtime) != 0)
 		{
 			std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo
 				<< " 行时间戳无效：" << tstr << std::endl;
 			ok = false;
 			break;
 		}
-		if (!temp.addFriend(id1, id2, (std::time_t)std::atoll(tstr)))
+		if (!temp.addFriend(id1, id2, addtime))
 		{
 			std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo
 				<< " 行好友关系无效或重复" << std::endl;
@@ -298,7 +314,7 @@ bool FileManager::load()
 	}
 	if (r == -1)
 	{
-		std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo << " 行过长，未完整读取" << std::endl;
+		std::cout << "加载失败：文件 " << m_friendsPath << " 第 " << lineNo << " 行过长或读取出错" << std::endl;
 		return false;
 	}
 
@@ -312,23 +328,25 @@ bool FileManager::load()
 // 保存数据到文件
 bool FileManager::save()
 {
-	char usersTmp[256];
-	char friendsTmp[256];
-	char usersBak[256];
-	char friendsBak[256];
-	std::snprintf(usersTmp, 256, "%s.tmp", m_usersPath);
-	std::snprintf(friendsTmp, 256, "%s.tmp", m_friendsPath);
-	std::snprintf(usersBak, 256, "%s.bak", m_usersPath);
-	std::snprintf(friendsBak, 256, "%s.bak", m_friendsPath);
+	char usersTmp[260];
+	char friendsTmp[260];
+	char usersBak[260];
+	char friendsBak[260];
+	std::snprintf(usersTmp, sizeof(usersTmp), "%s.tmp", m_usersPath);
+	std::snprintf(friendsTmp, sizeof(friendsTmp), "%s.tmp", m_friendsPath);
+	std::snprintf(usersBak, sizeof(usersBak), "%s.bak", m_usersPath);
+	std::snprintf(friendsBak, sizeof(friendsBak), "%s.bak", m_friendsPath);
 
 	// 第一步：写入临时文件
 	if (!writeUsersToFile(usersTmp))
 	{
+		std::remove(usersTmp);
 		std::cout << "保存失败：写入用户临时文件失败" << std::endl;
 		return false;
 	}
 	if (!writeFriendsToFile(friendsTmp))
 	{
+		std::remove(friendsTmp);
 		std::cout << "保存失败：写入好友临时文件失败" << std::endl;
 		std::remove(usersTmp);
 		return false;
