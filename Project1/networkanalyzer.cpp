@@ -479,10 +479,11 @@ void NetworkAnalyzer::girvanNewman(int targetCount)
 	{
 		std::cout << "\t\tGN社区发现分析结果\t\t" << std::endl;
 		tempAnalyzer.showCommunityResult(community, begcount);
+		showCommunityDensity(community, begcount);
 	}
 	else
 	{
-		std::cout << "社区划分失败，目标社区数量大于当前连通分量数量" << std::endl;
+		std::cout << "社区划分失败，未能达到目标社区数量"<<std::endl;
 	}
 	delete[] community;
 
@@ -529,6 +530,62 @@ void NetworkAnalyzer::showCommunityResult(const int* community,int communitycoun
 	std::cout << "最大社区成员数量: " << maxcount << std::endl;
 	std::cout << "最小社区成员数量: " << mincount << std::endl;
 	std::cout << "平均社区成员数量: " << (double)usernum / communitycount << std::endl;
+}
+//社区密度的展示与分析
+void NetworkAnalyzer::showCommunityDensity(const int* community, int communitycount)
+{
+	if (community == NULL)
+	{
+		return;
+	}
+	if (communitycount < 2)
+	{
+		std::cout << "不存在社区连接" << std::endl;
+		return;
+	}
+	int usernum = m_network.getUsernum();
+	int* communitysize = new int[communitycount]();
+	for (int i = 0; i < communitycount; ++i)
+	{
+		for (int j = 0; j < usernum; ++j)
+		{
+			if (community[j] == i)
+			{
+				communitysize[i]++;
+			}
+		}
+	}
+	for (int i = 0; i < communitycount; ++i)
+	{
+		for (int j = i + 1; j < communitycount; ++j)
+		{
+			int edgecount = 0;
+			for (int k = 0; k < usernum; ++k)
+			{
+				if (community[k] == i)
+				{
+					FriendNode* cur = m_network.m_friends[k]->m_head->next;
+					while (cur)
+					{
+						int friendindex = m_network.findIndex(cur->friendid);
+						if (friendindex != -1 && community[friendindex] == j)
+						{
+							++edgecount;
+						}
+						cur = cur->next;
+					}
+				}
+			}
+			int maxedge = communitysize[i] * communitysize[j];
+			std::cout << "社区" << i + 1 << "--社区" << j + 1 << std::endl;
+			std::cout << "实际连接数量:" << edgecount << std::endl;
+			std::cout << "最大连接数量:" << maxedge << std::endl;
+			printf("%.2lf%\n", (double)edgecount / maxedge * 100);
+			std::cout << std::endl;
+
+		}
+	}
+	delete[] communitysize;
 }
 
 //共同好友推荐函数
