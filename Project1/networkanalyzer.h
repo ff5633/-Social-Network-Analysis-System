@@ -30,7 +30,9 @@ private:
 	int findEdgeIndex(const EdgeBetweenNum* edges,int edgeCount, int start, int end) const;
 	void singleSourceBetweenNums(int start,EdgeBetweenNum* edges,int edgeCount);
 	void calculateEdgeBetNums(EdgeBetweenNum* edges, int edgecount);
-	
+	int findMaxEdgeIndex(const EdgeBetweenNum* edges, int edgecount) const;
+	void communityDFS(int index, int* community, int communityId);
+	int divideCommunity(int* community);
 public:
 	NetworkAnalyzer(SocialNetwork& network): m_network(network){}
 	void shortestPath(const std::string& startid, const std::string& endid);

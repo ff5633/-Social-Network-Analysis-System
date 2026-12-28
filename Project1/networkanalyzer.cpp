@@ -372,6 +372,86 @@ void NetworkAnalyzer::calculateEdgeBetNums(EdgeBetweenNum* edges, int edgecount)
 	}
 }
 
+//查找边介数最大的边的索引
+int NetworkAnalyzer::findMaxEdgeIndex(const EdgeBetweenNum* edges, int edgecount) const
+{
+	if (edges == NULL || edgecount <= 0)
+	{
+		return -1;
+	}
+	int maxindex = 0;
+	for (int i = 1; i < edgecount; ++i)
+	{
+		if (edges[i].m_value > edges[maxindex].m_value)
+		{
+			maxindex = i;
+		}
+	}
+	return maxindex;
+}
+
+//社区划分DFS辅助函数1
+void NetworkAnalyzer::communityDFS(int index, int* community, int communityId)
+{
+	community[index] = communityId;
+	FriendNode* cur = m_network.m_friends[index]->m_head->next;
+	while (cur)
+	{
+		int temindex = m_network.findIndex(cur->friendid);
+		if (temindex != -1 && community[temindex] == -1)
+		{
+			communityDFS(temindex, community, communityId);
+		}
+		cur = cur->next;
+	}
+}
+
+//社区划分DFS辅助函数2
+int NetworkAnalyzer::divideCommunity(int* community)
+{
+	int usernum = m_network.getUsernum();
+	int communitycount = 0;
+	for (int i = 0; i < usernum; ++i)
+	{
+		community[i] = -1;
+	}
+	for (int j = 0; j< usernum; ++j)
+	{
+		if (community[j] == -1)
+		{
+			communityDFS(j, community, communitycount);
+			++communitycount;
+		}
+	}
+	return communitycount;
+}
+//GN算法实现
+void NetworkAnalyzer::girvanNewman(int targetCount)
+{
+	int usernum = m_network.getUsernum();
+	if (usernum <= 0)
+	{
+		return;
+	}
+	if (targetCount < 1 || targetCount > usernum)
+	{
+		return;
+	}
+	SocialNetwork tempm_network(m_network);
+	NetworkAnalyzer tempAnalyzer(tempm_network);
+	int* community = new int[usernum]();
+	int begcount = tempAnalyzer.divideCommunity(community);
+	if (begcount > targetCount)
+	{
+		std::cout << "社区划分失败，目标社区数量小于当前连通分量数量"<< std::endl;
+		delete[] community;
+		return;
+	}
+
+
+}
+
+
 //共同好友推荐函数
 void NetworkAnalyzer::recommendFriends(const std::string& id)
 {
