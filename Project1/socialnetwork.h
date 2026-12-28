@@ -32,11 +32,16 @@ public:
 	int findIndex(const std::string& id);
 	bool addUser(const User& user);
 	bool addFriend(const std::string& id1, const std::string& id2);
+	bool addFriend(const std::string& id1, const std::string& id2, std::time_t addtime);
 	bool removeFriend(const std::string& id1, const std::string& id2);
 	bool removeUser(const std::string& id);
 	bool isFriend(const std::string& id1, const std::string& id2);
 	int getFriendnum(const std::string& id);
 	int getUsernum()const;
+	// 菜单和文件管理按下标读取用户及好友记录
+	const User* getUser(int index);
+	int getFriendCount(int index) const;
+	bool getFriendAt(int index, int k, std::string& friendid, std::time_t& addtime) const;
 	void showFriends(const std::string& id);
 	int getEdgeCount() const;
 	void BFS(const std::string& id);

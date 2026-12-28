@@ -104,7 +104,7 @@ bool Userlist::eraseUser(const string& id)
 	{
 		return false;
 	}
-	int index = p - m_users;
+	int index = (int)(p - m_users);
 	
 	for (int j = index; j < m_num - 1; ++j)
 	{

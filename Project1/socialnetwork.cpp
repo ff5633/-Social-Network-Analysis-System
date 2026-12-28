@@ -173,24 +173,34 @@ bool SocialNetwork::addUser(const User& user)
 }
 
 //社交网络添加好友函数
-bool SocialNetwork::addFriend(const std::string& id1,const std::string& id2)
+bool SocialNetwork::addFriend(const std::string& id1, const std::string& id2)
 {
-	if (id1 == id2)
+	return addFriend(id1, id2, std::time(NULL));
+}
+
+// 读档时保留原时间，双方使用同一个时间戳
+bool SocialNetwork::addFriend(const std::string& id1, const std::string& id2, std::time_t addtime)
+{
+	if (id1 == id2 || addtime < 0)
 	{
 		return false;
 	}
 	int index1 = findIndex(id1);
 	int index2 = findIndex(id2);
-	if (index1==-1 || index2==-1)
+	if (index1 == -1 || index2 == -1)
 	{
 		return false;
 	}
-	std::time_t now = std::time(NULL);
-	if (m_friends[index1]->addFriend(id2,now) && m_friends[index2]->addFriend(id1,now))
+	if (!m_friends[index1]->addFriend(id2, addtime))
 	{
-		return true;
+		return false;
 	}
-	return false;
+	if (!m_friends[index2]->addFriend(id1, addtime))
+	{
+		m_friends[index1]->removeFriend(id2);
+		return false;
+	}
+	return true;
 }
 
 //社交网络删除好友操作
@@ -272,6 +282,37 @@ int SocialNetwork::getFriendnum(const std::string& id)
 int SocialNetwork::getUsernum()const
 {
 	return m_users.getsize();
+}
+
+const User* SocialNetwork::getUser(int index)
+{
+	return m_users.getUser(index);
+}
+
+int SocialNetwork::getFriendCount(int index) const
+{
+	if (index < 0 || index >= getUsernum())
+	{
+		return -1;
+	}
+	return m_friends[index]->getsize();
+}
+
+// k 从 0 开始，跳过头节点
+bool SocialNetwork::getFriendAt(int index, int k, std::string& friendid, std::time_t& addtime) const
+{
+	if (k < 0 || k >= getFriendCount(index))
+	{
+		return false;
+	}
+	const FriendNode* cur = m_friends[index]->m_head->next;
+	for (int i = 0; i < k; ++i)
+	{
+		cur = cur->next;
+	}
+	friendid = cur->friendid;
+	addtime = cur->addtime;
+	return true;
 }
 
 //社交网络展示好友用信息函数
