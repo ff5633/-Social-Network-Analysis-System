@@ -1,6 +1,6 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include"tools.h"
-//Ê±¼ä¸ñÊ½»¯º¯Êı
+//æ—¶é—´æ ¼å¼åŒ–å‡½æ•°
 std::string formatTime(std::time_t formaltime)
 {
 	std::tm timeinfo;

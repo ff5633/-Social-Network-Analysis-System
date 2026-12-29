@@ -1,20 +1,20 @@
 #include"seqstack.h"
-//Ë³ĞòÕ»µÄÎö¹¹º¯Êı
+//é¡ºåºæ ˆçš„ææ„å‡½æ•°
 Stack::~Stack()
 {
 	delete[] m_data;
 }
-//Ë³ĞòÕ»ÅĞ¶ÏÕ»ÊÇ·ñÂú
+//é¡ºåºæ ˆåˆ¤æ–­æ ˆæ˜¯å¦æ»¡
 bool Stack::isfull()const
 {
 	return m_top == m_capacity - 1;
 }
-//Ë³ĞòÕ»ÅĞ¶ÏÕ»ÊÇ·ñ¿Õ
+//é¡ºåºæ ˆåˆ¤æ–­æ ˆæ˜¯å¦ç©º
 bool Stack::isempty() const
 {
 	return m_top == -1;
 }
-//Ë³ĞòÕ»ÈëÕ»²Ù×÷
+//é¡ºåºæ ˆå…¥æ ˆæ“ä½œ
 bool Stack::push(int val)
 {
 	if (isfull())
@@ -24,7 +24,7 @@ bool Stack::push(int val)
 	m_data[++m_top] = val;
 	return true;
 }
-//Ë³ĞòÕ»³öÕ»²Ù×÷
+//é¡ºåºæ ˆå‡ºæ ˆæ“ä½œ
 bool Stack::pop(int& val)
 {
 	if (isempty())
@@ -34,7 +34,7 @@ bool Stack::pop(int& val)
 	val = m_data[m_top--];
 	return true;
 }
-//Ë³ĞòÕ»»ñÈ¡Õ»¶¥ÔªËØ²Ù×÷
+//é¡ºåºæ ˆè·å–æ ˆé¡¶å…ƒç´ æ“ä½œ
 bool Stack::gettop(int& val) const
 {
 	if (isempty())
@@ -44,7 +44,7 @@ bool Stack::gettop(int& val) const
 	val =  m_data[m_top];
 	return true;
 }
-//Ë³ĞòÕ»»ñÈ¡Õ»µÄ´óĞ¡²Ù×÷
+//é¡ºåºæ ˆè·å–æ ˆçš„å¤§å°æ“ä½œ
 int Stack::getsize() const
 {
 	return m_top + 1;
@@ -54,7 +54,7 @@ void Stack::clear()
 {
 	m_top = -1;
 }
-//Ë³ĞòÕ»µÄ¿½±´¹¹Ôìº¯Êı
+//é¡ºåºæ ˆçš„æ‹·è´æ„é€ å‡½æ•°
 Stack::Stack(const Stack& other)
 {
 	this->m_capacity = other.m_capacity;
@@ -65,7 +65,7 @@ Stack::Stack(const Stack& other)
 		this->m_data[i] = other.m_data[i];
 	}
 }
-//Ë³ĞòÕ»µÄ¸³Öµ²Ù×÷·ûÖØÔØ
+//é¡ºåºæ ˆçš„èµ‹å€¼æ“ä½œç¬¦é‡è½½
 Stack& Stack::operator=(const Stack& other)
 {
 	if (this == &other)

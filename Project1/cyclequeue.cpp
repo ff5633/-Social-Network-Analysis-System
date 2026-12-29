@@ -1,23 +1,23 @@
 #include"cyclequeue.h"
 
-//Ñ­»·¶ÓÁĞÎö¹¹º¯Êı
+//å¾ªç¯é˜Ÿåˆ—ææ„å‡½æ•°
 CycleQueue::~CycleQueue()
 {
 	delete[] m_data;
 	m_front = m_rear = 0;
 	m_capacity = 0;
 }
-//ÅĞ¶ÏÑ­»·¶ÓÁĞÊÇ·ñÎª¿Õ
+//åˆ¤æ–­å¾ªç¯é˜Ÿåˆ—æ˜¯å¦ä¸ºç©º
 bool CycleQueue::isempty() const
 {
 	return m_rear == m_front;
 }
-//ÅĞ¶ÏÑ­»·¶ÓÁĞÊÇ·ñÒÑÂú
+//åˆ¤æ–­å¾ªç¯é˜Ÿåˆ—æ˜¯å¦å·²æ»¡
 bool CycleQueue::isfull() const
 {
 	return (m_rear + 1) % m_capacity == m_front;
 }
-//ÏòÑ­»·¶ÓÁĞÖĞÌí¼ÓÊı¾İ
+//å‘å¾ªç¯é˜Ÿåˆ—ä¸­æ·»åŠ æ•°æ®
 bool CycleQueue::enqueue(int data)
 {
 	if (isfull())
@@ -28,7 +28,7 @@ bool CycleQueue::enqueue(int data)
 	m_rear = (m_rear + 1) % m_capacity;
 	return true;
 }
-//´ÓÑ­»·¶ÓÁĞÖĞÉ¾³ıÊı¾İ
+//ä»å¾ªç¯é˜Ÿåˆ—ä¸­åˆ é™¤æ•°æ®
 bool CycleQueue::dequeue(int& data)
 {
 	if (isempty())
@@ -40,7 +40,7 @@ bool CycleQueue::dequeue(int& data)
 	return true;
 }
 
-//»ñÈ¡Ñ­»·¶ÓÁĞµÄ¶ÓÊ×ÔªËØ
+//è·å–å¾ªç¯é˜Ÿåˆ—çš„é˜Ÿé¦–å…ƒç´ 
 bool CycleQueue::getfront(int& data) const
 {
 	if (isempty())
@@ -51,19 +51,19 @@ bool CycleQueue::getfront(int& data) const
 	return true;
 }
 
-//»ñÈ¡Ñ­»·¶ÓÁĞµÄ´óĞ¡
+//è·å–å¾ªç¯é˜Ÿåˆ—çš„å¤§å°
 int CycleQueue::getsize() const
 {
 	return (m_rear - m_front + m_capacity) % m_capacity;
 }
 
-//Çå¿ÕÑ­»·¶ÓÁĞ
+//æ¸…ç©ºå¾ªç¯é˜Ÿåˆ—
 void CycleQueue::clear()
 {
 	m_front = m_rear = 0;
 }
 
-//Ñ­»·¶ÓÁĞµÄ¿½±´¹¹Ôìº¯Êı
+//å¾ªç¯é˜Ÿåˆ—çš„æ‹·è´æ„é€ å‡½æ•°
 CycleQueue::CycleQueue(const CycleQueue& other)
 {
 	this->m_data = new int[other.m_capacity]();
@@ -75,7 +75,7 @@ CycleQueue::CycleQueue(const CycleQueue& other)
 	this->m_rear = other.m_rear;
 	this->m_capacity = other.m_capacity;
 }
-//Ñ­»·¶ÓÁĞµÄ¸³ÖµÔËËã·û
+//å¾ªç¯é˜Ÿåˆ—çš„èµ‹å€¼è¿ç®—ç¬¦
 CycleQueue& CycleQueue::operator=(const CycleQueue& other)
 {
 	if (this == &other)

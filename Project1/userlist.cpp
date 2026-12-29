@@ -1,6 +1,6 @@
 #include"userlist.h"
 
-//¿½±´¹¹Ôìº¯Êı(Éî¿½±´)
+//æ‹·è´æ„é€ å‡½æ•°(æ·±æ‹·è´)
 Userlist::Userlist(const Userlist& other)
 {
 	this->m_users = new User[other.m_capacity];
@@ -12,10 +12,10 @@ Userlist::Userlist(const Userlist& other)
 	}
 }
 
-//¿½±´¸³ÖµÔËËã·ûÖØÔØ(Éî¿½±´)
+//æ‹·è´èµ‹å€¼è¿ç®—ç¬¦é‡è½½(æ·±æ‹·è´)
 Userlist& Userlist::operator=(const Userlist& other)
 {
-	//ÅĞ¶ÏÊÇ·ñÎª×Ô¸³Öµ
+	//åˆ¤æ–­æ˜¯å¦ä¸ºè‡ªèµ‹å€¼
 	if (this == &other)
 	{
 		return *this;
@@ -32,19 +32,19 @@ Userlist& Userlist::operator=(const Userlist& other)
 	return *this;
 }
 
-//Îö¹¹º¯Êı
+//ææ„å‡½æ•°
 Userlist::~Userlist()
 {
 	
 	delete[] m_users;
 	
 }
-//»ñÈ¡ÓÃ»§ÊıÁ¿
+//è·å–ç”¨æˆ·æ•°é‡
 int Userlist::getsize() const
 {
 	return m_num;
 }
-//»ñÈ¡Ö¸¶¨Î»ÖÃµÄÓÃ»§
+//è·å–æŒ‡å®šä½ç½®çš„ç”¨æˆ·
 User* Userlist::getUser(int index)
 {
 	if (index < 0 || index >= m_num)
@@ -53,7 +53,7 @@ User* Userlist::getUser(int index)
 	}
 	return &m_users[index];
 }
-//²éÕÒÓÃ»§
+//æŸ¥æ‰¾ç”¨æˆ·
 User* Userlist::findUser(const string& id)
 {
 	for (int i = 0; i < m_num; ++i)
@@ -65,7 +65,7 @@ User* Userlist::findUser(const string& id)
 	}
 	return NULL;
 }
-//À©Èİº¯Êı
+//æ‰©å®¹å‡½æ•°
 void Userlist::expand()
 {
 		User* newusers = new User[m_capacity * 2];
@@ -77,7 +77,7 @@ void Userlist::expand()
 		m_users = newusers;
 		m_capacity *= 2;
 }
-//Ìí¼ÓÓÃ»§
+//æ·»åŠ ç”¨æˆ·
 bool Userlist::addUser(const User& user)
 {
 	if (findUser(user.getid()))
@@ -91,7 +91,7 @@ bool Userlist::addUser(const User& user)
 	m_users[m_num++]=user;
 	return true;
 }
-//É¾³ıÓÃ»§
+//åˆ é™¤ç”¨æˆ·
 bool Userlist::eraseUser(const string& id)
 {
 	User* p = findUser(id);

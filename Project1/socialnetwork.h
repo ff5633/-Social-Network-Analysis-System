@@ -4,7 +4,7 @@
 #include<string>
 #include"tools.h"
 
-//Á´±íÅóÓÑ½Úµã
+//é“¾è¡¨æœ‹å‹èŠ‚ç‚¹
 struct FriendNode
 {
 	std::string friendid;
@@ -13,7 +13,7 @@ struct FriendNode
 	FriendNode(const std::string& id,FriendNode* next=NULL,std::time_t t=0) : friendid(id),next(next),addtime(t) {}
 };
 class FriendList;
-//Éç½»ÍøÂçÀà(ÎŞÏòÍ¼µÄ×ÛºÏ²Ù×÷)
+//ç¤¾äº¤ç½‘ç»œç±»(æ— å‘å›¾çš„ç»¼åˆæ“ä½œ)
 class SocialNetwork
 {
 	friend class NetworkAnalyzer;
@@ -39,7 +39,7 @@ public:
 	bool isFriend(const std::string& id1, const std::string& id2);
 	int getFriendnum(const std::string& id);
 	int getUsernum()const;
-	// ²Ëµ¥ºÍÎÄ¼ş¹ÜÀí°´ÏÂ±ê¶ÁÈ¡ÓÃ»§¼°ºÃÓÑ¼ÇÂ¼
+	// èœå•å’Œæ–‡ä»¶ç®¡ç†æŒ‰ä¸‹æ ‡è¯»å–ç”¨æˆ·åŠå¥½å‹è®°å½•
 	const User* getUser(int index);
 	int getFriendCount(int index) const;
 	bool getFriendAt(int index, int k, std::string& friendid, std::time_t& addtime) const;
@@ -49,7 +49,7 @@ public:
 	void DFS(const std::string& id);
 };
 
-//ÅóÓÑÁ´±íÀà,ÓÃÓÚ²Ù×÷ÁÚ½Ó±íÖĞµÄ½Úµã
+//æœ‹å‹é“¾è¡¨ç±»,ç”¨äºæ“ä½œé‚»æ¥è¡¨ä¸­çš„èŠ‚ç‚¹
 class FriendList
 {
 	friend class SocialNetwork;

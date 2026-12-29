@@ -3,7 +3,7 @@
 #include<iostream>
 #include<cstdio>
 
-//Éç½»ÍøÂç×î¶ÌÂ·¾¶·ÖÎö
+//ç¤¾äº¤ç½‘ç»œæœ€çŸ­è·¯å¾„åˆ†æ
 void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string& endid)
 {
 	int index1 = m_network.findIndex(startid);
@@ -14,7 +14,7 @@ void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string
 	}
 	if (startid == endid)
 	{
-		std::cout << "×î¶Ì¾àÀëÎª: 0 " << std::endl;
+		std::cout << "æœ€çŸ­è·ç¦»ä¸º: 0 " << std::endl;
 		return;
 	}
 	int usernum = m_network.getUsernum();
@@ -48,7 +48,7 @@ void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string
 	}
 	if (distance[index2] == -1)
 	{
-		std::cout << "ÕâÁ½¸öÓÃ»§Ö®¼ä²»´æÔÚºÃÓÑ¹ØÏµÂ·¾¶" << std::endl;
+		std::cout << "è¿™ä¸¤ä¸ªç”¨æˆ·ä¹‹é—´ä¸å­˜åœ¨å¥½å‹å…³ç³»è·¯å¾„" << std::endl;
 		delete[]distance;
 		delete[]previous;
 		return;
@@ -60,7 +60,7 @@ void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string
 		s.push(nowindex);
 		nowindex = previous[nowindex];
 	}
-	std::cout << "×î¶ÌÂ·¾¶:";
+	std::cout << "æœ€çŸ­è·¯å¾„:";
 	while (!s.isempty())
 	{
 		int val;
@@ -72,13 +72,13 @@ void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string
 		}
 	}
 	std::cout << std::endl;
-	std::cout << "×î¶Ì¾àÀë:" << distance[index2] << std::endl;
-	std::cout << "ÖĞ¼äÁªÏµÈËÊıÁ¿:" << distance[index2] - 1 << std::endl;
+	std::cout << "æœ€çŸ­è·ç¦»:" << distance[index2] << std::endl;
+	std::cout << "ä¸­é—´è”ç³»äººæ•°é‡:" << distance[index2] - 1 << std::endl;
 	delete[]distance;
 	delete[]previous;
 }
 
-//Éç½»ÍøÂçÁ¬Í¨·ÖÁ¿·ÖÎö¸¨Öúº¯Êı
+//ç¤¾äº¤ç½‘ç»œè¿é€šåˆ†é‡åˆ†æè¾…åŠ©å‡½æ•°
 void NetworkAnalyzer::componentDFS(int index, int* visited, int& count)
 {
 	visited[index] = 1;
@@ -96,7 +96,7 @@ void NetworkAnalyzer::componentDFS(int index, int* visited, int& count)
 		cur = cur->next;
 	}
 }
-//Éç½»ÍøÂçÁ¬Í¨·ÖÁ¿·ÖÎöº¯Êı
+//ç¤¾äº¤ç½‘ç»œè¿é€šåˆ†é‡åˆ†æå‡½æ•°
 void NetworkAnalyzer::connectedComponents()
 {
 	int* visited = new int[m_network.getUsernum()]();
@@ -107,9 +107,9 @@ void NetworkAnalyzer::connectedComponents()
 		if (!visited[i])
 		{
 			int count = 0;
-			std::cout << "µÚ" << ++componentcount << "¸öÁ¬Í¨·ÖÁ¿:" << std::endl;
+			std::cout << "ç¬¬" << ++componentcount << "ä¸ªè¿é€šåˆ†é‡:" << std::endl;
 			componentDFS(i, visited, count);
-			std::cout << "\nÓÃ»§ÊıÁ¿:" << count << std::endl;
+			std::cout << "\nç”¨æˆ·æ•°é‡:" << count << std::endl;
 			std::cout << std::endl;
 			if (count > maxcount)
 			{
@@ -117,12 +117,12 @@ void NetworkAnalyzer::connectedComponents()
 			}
 		}
 	}
-	std::cout << "Á¬Í¨·ÖÁ¿×ÜÊı:" << componentcount << std::endl;
-	std::cout << "×î´óÁ¬Í¨·ÖÁ¿ÈËÊı:" << maxcount << std::endl;
+	std::cout << "è¿é€šåˆ†é‡æ€»æ•°:" << componentcount << std::endl;
+	std::cout << "æœ€å¤§è¿é€šåˆ†é‡äººæ•°:" << maxcount << std::endl;
 	delete[]visited;
 }
 
-//·ÖÎöÁ½¸öÓÃ»§Ö®¼äµÄ¹²Í¬ºÃÓÑ
+//åˆ†æä¸¤ä¸ªç”¨æˆ·ä¹‹é—´çš„å…±åŒå¥½å‹
 void NetworkAnalyzer::commonFriends(const std::string& id1, const std::string& id2)
 {
 	if (id1 == id2)
@@ -148,7 +148,7 @@ void NetworkAnalyzer::commonFriends(const std::string& id1, const std::string& i
 				int temindex = m_network.findIndex(fri1->friendid);
 				if (temindex != -1)
 				{
-					std::cout << "ÓÃ»§ID:" << fri1->friendid << "    " << "ÓÃ»§Ãû:" << m_network.m_users.getUser(temindex)->getname() << std::endl;
+					std::cout << "ç”¨æˆ·ID:" << fri1->friendid << "    " << "ç”¨æˆ·å:" << m_network.m_users.getUser(temindex)->getname() << std::endl;
 					++count;
 				}
 				break;
@@ -157,9 +157,9 @@ void NetworkAnalyzer::commonFriends(const std::string& id1, const std::string& i
 		}
 		fri1 = fri1->next;
 	}
-	std::cout << "¹²Í¬ºÃÓÑÊıÁ¿:" << count << std::endl;
+	std::cout << "å…±åŒå¥½å‹æ•°é‡:" << count << std::endl;
 }
-//¿ìËÙÅÅĞòµÄ»®·Öº¯Êı
+//å¿«é€Ÿæ’åºçš„åˆ’åˆ†å‡½æ•°
 int NetworkAnalyzer::partition(RecommendNode* arr, int low, int high)
 {
 	RecommendNode temp = arr[low];
@@ -179,7 +179,7 @@ int NetworkAnalyzer::partition(RecommendNode* arr, int low, int high)
 	arr[low] = temp;
 	return low;
 }
-//¿ìËÙÅÅĞòº¯Êı
+//å¿«é€Ÿæ’åºå‡½æ•°
 void NetworkAnalyzer::quickSort(RecommendNode* arr, int low, int high)
 {
 	if (low >= high)
@@ -191,7 +191,7 @@ void NetworkAnalyzer::quickSort(RecommendNode* arr, int low, int high)
 	quickSort(arr, newindex + 1, high);
 	
 }
-//³õÊ¼»¯±ßÊı×é
+//åˆå§‹åŒ–è¾¹æ•°ç»„
 void NetworkAnalyzer::initEdges(EdgeBetweenNum* edges)
 {
 	int count = 0;
@@ -213,7 +213,7 @@ void NetworkAnalyzer::initEdges(EdgeBetweenNum* edges)
 		}
 	}
 }
-//²éÕÒ±ßÊı×éÖĞµÄ±ßË÷Òı
+//æŸ¥æ‰¾è¾¹æ•°ç»„ä¸­çš„è¾¹ç´¢å¼•
 int NetworkAnalyzer::findEdgeIndex(const EdgeBetweenNum* edges,int edgeCount, int start, int end) const
 {
 	if (start > end)
@@ -232,45 +232,45 @@ int NetworkAnalyzer::findEdgeIndex(const EdgeBetweenNum* edges,int edgeCount, in
 	return -1;
 }
 
-// µ¥Ô´±ß½éÊı¹±Ï×¼ÆËã
+// å•æºè¾¹ä»‹æ•°è´¡çŒ®è®¡ç®—
 void NetworkAnalyzer::singleSourceBetweenNums(int start, EdgeBetweenNum* edges, int edgeCount)
 {
 	int usernum = m_network.getUsernum();
 
-	// ¼ì²éÆğµãÊÇ·ñºÏ·¨
+	// æ£€æŸ¥èµ·ç‚¹æ˜¯å¦åˆæ³•
 	if (start < 0 || start >= usernum)
 	{
 		return;
 	}
 
-	// µÚÒ»½×¶Î£º´´½¨¸¨ÖúÊı×é
+	// ç¬¬ä¸€é˜¶æ®µï¼šåˆ›å»ºè¾…åŠ©æ•°ç»„
 	int* distance = new int[usernum];
 	double* sigma = new double[usernum]();
 	double* delta = new double[usernum]();
 	PreviousNode** previous = new PreviousNode * [usernum]();
 
-	// ³õÊ¼»¯×î¶Ì¾àÀëÊı×é
+	// åˆå§‹åŒ–æœ€çŸ­è·ç¦»æ•°ç»„
 	for (int i = 0; i < usernum; ++i)
 	{
 		distance[i] = -1;
 	}
 
-	// ´´½¨Ñ­»·¶ÓÁĞºÍË³ĞòÕ»
+	// åˆ›å»ºå¾ªç¯é˜Ÿåˆ—å’Œé¡ºåºæ ˆ
 	CycleQueue cq(usernum);
 	Stack s(usernum);
 
-	// ³õÊ¼»¯Æğµã
+	// åˆå§‹åŒ–èµ·ç‚¹
 	distance[start] = 0;
 	sigma[start] = 1.0;
 	cq.enqueue(start);
 
-	// µÚ¶ş½×¶Î£ºBFS±éÀú
+	// ç¬¬äºŒé˜¶æ®µï¼šBFSéå†
 	while (!cq.isempty())
 	{
 		int v;
 		cq.dequeue(v);
 
-		// ½«³ö¶Ó¶¥µãÑ¹ÈëÕ»ÖĞ
+		// å°†å‡ºé˜Ÿé¡¶ç‚¹å‹å…¥æ ˆä¸­
 		s.push(v);
 
 		FriendNode* cur = m_network.m_friends[v]->m_head->next;
@@ -281,20 +281,20 @@ void NetworkAnalyzer::singleSourceBetweenNums(int start, EdgeBetweenNum* edges, 
 
 			if (w != -1)
 			{
-				// µÚÒ»´Î·ÃÎÊ¶¥µãw
+				// ç¬¬ä¸€æ¬¡è®¿é—®é¡¶ç‚¹w
 				if (distance[w] == -1)
 				{
 					distance[w] = distance[v] + 1;
 					cq.enqueue(w);
 				}
 
-				// ÕÒµ½Ò»ÌõÍ¨ÍùwµÄ×î¶ÌÂ·¾¶
+				// æ‰¾åˆ°ä¸€æ¡é€šå¾€wçš„æœ€çŸ­è·¯å¾„
 				if (distance[w] == distance[v] + 1)
 				{
-					// ÀÛ¼Ó×î¶ÌÂ·¾¶ÊıÁ¿
+					// ç´¯åŠ æœ€çŸ­è·¯å¾„æ•°é‡
 					sigma[w] += sigma[v];
 
-					// Ê¹ÓÃÍ·²å·¨¼ÇÂ¼Ç°Çı¶¥µã
+					// ä½¿ç”¨å¤´æ’æ³•è®°å½•å‰é©±é¡¶ç‚¹
 					PreviousNode* temp = new PreviousNode(v, previous[w]);
 
 					previous[w] = temp;
@@ -305,7 +305,7 @@ void NetworkAnalyzer::singleSourceBetweenNums(int start, EdgeBetweenNum* edges, 
 		}
 	}
 
-	// µÚÈı½×¶Î£ºÄæĞòÀÛ»ı±ß½éÊı
+	// ç¬¬ä¸‰é˜¶æ®µï¼šé€†åºç´¯ç§¯è¾¹ä»‹æ•°
 	while (!s.isempty())
 	{
 		int w;
@@ -317,13 +317,13 @@ void NetworkAnalyzer::singleSourceBetweenNums(int start, EdgeBetweenNum* edges, 
 		{
 			int v = cur->m_index;
 
-			// ¼ÆËãµ±Ç°±ßµÄ¹±Ï×Öµ
+			// è®¡ç®—å½“å‰è¾¹çš„è´¡çŒ®å€¼
 			double contribution = (sigma[v] / sigma[w]) * (1.0 + delta[w]);
 
-			// ÀÛ¼ÓÇ°Çı¶¥µãµÄÒÀÀµÖµ
+			// ç´¯åŠ å‰é©±é¡¶ç‚¹çš„ä¾èµ–å€¼
 			delta[v] += contribution;
 
-			// ²éÕÒµ±Ç°±ßÔÚ±ß½éÊıÊı×éÖĞµÄÏÂ±ê
+			// æŸ¥æ‰¾å½“å‰è¾¹åœ¨è¾¹ä»‹æ•°æ•°ç»„ä¸­çš„ä¸‹æ ‡
 			int edgeindex = findEdgeIndex(edges, edgeCount, v, w);
 
 			if (edgeindex != -1)
@@ -335,7 +335,7 @@ void NetworkAnalyzer::singleSourceBetweenNums(int start, EdgeBetweenNum* edges, 
 		}
 	}
 
-	// µÚËÄ½×¶Î£ºÊÍ·ÅËùÓĞÇ°ÇıÁ´±í
+	// ç¬¬å››é˜¶æ®µï¼šé‡Šæ”¾æ‰€æœ‰å‰é©±é“¾è¡¨
 	for (int i = 0; i < usernum; ++i)
 	{
 		PreviousNode* cur = previous[i];
@@ -348,14 +348,14 @@ void NetworkAnalyzer::singleSourceBetweenNums(int start, EdgeBetweenNum* edges, 
 		}
 	}
 
-	// ÊÍ·Å¶¯Ì¬Êı×é
+	// é‡Šæ”¾åŠ¨æ€æ•°ç»„
 	delete[] previous;
 	delete[] distance;
 	delete[] sigma;
 	delete[] delta;
 }
 
-// ±ß½éÊı¼ÆËãº¯Êı
+// è¾¹ä»‹æ•°è®¡ç®—å‡½æ•°
 void NetworkAnalyzer::calculateEdgeBetNums(EdgeBetweenNum* edges, int edgecount)
 {
 	int usernum = m_network.getUsernum();
@@ -373,7 +373,7 @@ void NetworkAnalyzer::calculateEdgeBetNums(EdgeBetweenNum* edges, int edgecount)
 	}
 }
 
-//²éÕÒ±ß½éÊı×î´óµÄ±ßµÄË÷Òı
+//æŸ¥æ‰¾è¾¹ä»‹æ•°æœ€å¤§çš„è¾¹çš„ç´¢å¼•
 int NetworkAnalyzer::findMaxEdgeIndex(const EdgeBetweenNum* edges, int edgecount) const
 {
 	if (edges == NULL || edgecount <= 0)
@@ -391,7 +391,7 @@ int NetworkAnalyzer::findMaxEdgeIndex(const EdgeBetweenNum* edges, int edgecount
 	return maxindex;
 }
 
-//ÉçÇø»®·ÖDFS¸¨Öúº¯Êı1
+//ç¤¾åŒºåˆ’åˆ†DFSè¾…åŠ©å‡½æ•°1
 void NetworkAnalyzer::communityDFS(int index, int* community, int communityId)
 {
 	community[index] = communityId;
@@ -407,7 +407,7 @@ void NetworkAnalyzer::communityDFS(int index, int* community, int communityId)
 	}
 }
 
-//ÉçÇø»®·ÖDFS¸¨Öúº¯Êı2
+//ç¤¾åŒºåˆ’åˆ†DFSè¾…åŠ©å‡½æ•°2
 int NetworkAnalyzer::divideCommunity(int* community)
 {
 	int usernum = m_network.getUsernum();
@@ -426,7 +426,7 @@ int NetworkAnalyzer::divideCommunity(int* community)
 	}
 	return communitycount;
 }
-//GNËã·¨ÊµÏÖ
+//GNç®—æ³•å®ç°
 void NetworkAnalyzer::girvanNewman(int targetCount)
 {
 	int usernum = m_network.getUsernum();
@@ -444,7 +444,7 @@ void NetworkAnalyzer::girvanNewman(int targetCount)
 	int begcount = tempAnalyzer.divideCommunity(community);
 	if (begcount > targetCount)
 	{
-		std::cout << "ÉçÇø»®·ÖÊ§°Ü£¬Ä¿±êÉçÇøÊıÁ¿Ğ¡ÓÚµ±Ç°Á¬Í¨·ÖÁ¿ÊıÁ¿"<< std::endl;
+		std::cout << "ç¤¾åŒºåˆ’åˆ†å¤±è´¥ï¼Œç›®æ ‡ç¤¾åŒºæ•°é‡å°äºå½“å‰è¿é€šåˆ†é‡æ•°é‡"<< std::endl;
 		delete[] community;
 		return;
 	}
@@ -478,18 +478,18 @@ void NetworkAnalyzer::girvanNewman(int targetCount)
 	}
 	if (begcount == targetCount)
 	{
-		std::cout << "\t\tGNÉçÇø·¢ÏÖ·ÖÎö½á¹û\t\t" << std::endl;
+		std::cout << "\t\tGNç¤¾åŒºå‘ç°åˆ†æç»“æœ\t\t" << std::endl;
 		tempAnalyzer.showCommunityResult(community, begcount);
 		showCommunityDensity(community, begcount);
 	}
 	else
 	{
-		std::cout << "ÉçÇø»®·ÖÊ§°Ü£¬Î´ÄÜ´ïµ½Ä¿±êÉçÇøÊıÁ¿"<<std::endl;
+		std::cout << "ç¤¾åŒºåˆ’åˆ†å¤±è´¥ï¼Œæœªèƒ½è¾¾åˆ°ç›®æ ‡ç¤¾åŒºæ•°é‡"<<std::endl;
 	}
 	delete[] community;
 
 }
-//ÉçÇø»®·Ö½á¹ûµÄÕ¹Ê¾Óë·ÖÎö
+//ç¤¾åŒºåˆ’åˆ†ç»“æœçš„å±•ç¤ºä¸åˆ†æ
 void NetworkAnalyzer::showCommunityResult(const int* community,int communitycount)
 {
 	if (community == NULL || communitycount <= 0)
@@ -499,13 +499,13 @@ void NetworkAnalyzer::showCommunityResult(const int* community,int communitycoun
 	int usernum = m_network.getUsernum();
 	int maxcount = 0;
 	int mincount = usernum;
-	std::cout << "ÓÃ»§×ÜÊı: " << usernum << std::endl;
-	std::cout << "ÉçÇø×ÜÊı: " << communitycount << std::endl;
+	std::cout << "ç”¨æˆ·æ€»æ•°: " << usernum << std::endl;
+	std::cout << "ç¤¾åŒºæ€»æ•°: " << communitycount << std::endl;
 	for (int i = 0; i < communitycount; ++i)
 	{
 		int count = 0;
-		std::cout << "-----------ÉçÇø" << i+1 << "----------------" << std::endl;
-		std::cout << "ÓÃ»§ID\t  " << " ÓÃ»§Ãû" << std::endl;
+		std::cout << "-----------ç¤¾åŒº" << i+1 << "----------------" << std::endl;
+		std::cout << "ç”¨æˆ·ID\t  " << " ç”¨æˆ·å" << std::endl;
 		for (int j = 0; j < usernum; ++j)
 		{
 			if (community[j] == i)
@@ -516,7 +516,7 @@ void NetworkAnalyzer::showCommunityResult(const int* community,int communitycoun
 			}
 		}
 		std::cout << std::endl;
-		std::cout << "ÉçÇø³ÉÔ±ÊıÁ¿: " << count << std::endl;
+		std::cout << "ç¤¾åŒºæˆå‘˜æ•°é‡: " << count << std::endl;
 		std::cout << std::endl;
 		if (count > maxcount)
 		{
@@ -527,12 +527,12 @@ void NetworkAnalyzer::showCommunityResult(const int* community,int communitycoun
 			mincount = count;
 		}
 	}
-	std::cout << "------------Í³¼ÆĞÅÏ¢---------------" << std::endl;
-	std::cout << "×î´óÉçÇø³ÉÔ±ÊıÁ¿: " << maxcount << std::endl;
-	std::cout << "×îĞ¡ÉçÇø³ÉÔ±ÊıÁ¿: " << mincount << std::endl;
-	std::cout << "Æ½¾ùÉçÇø³ÉÔ±ÊıÁ¿: " << (double)usernum / communitycount << std::endl;
+	std::cout << "------------ç»Ÿè®¡ä¿¡æ¯---------------" << std::endl;
+	std::cout << "æœ€å¤§ç¤¾åŒºæˆå‘˜æ•°é‡: " << maxcount << std::endl;
+	std::cout << "æœ€å°ç¤¾åŒºæˆå‘˜æ•°é‡: " << mincount << std::endl;
+	std::cout << "å¹³å‡ç¤¾åŒºæˆå‘˜æ•°é‡: " << (double)usernum / communitycount << std::endl;
 }
-//ÉçÇøÃÜ¶ÈµÄÕ¹Ê¾Óë·ÖÎö
+//ç¤¾åŒºå¯†åº¦çš„å±•ç¤ºä¸åˆ†æ
 void NetworkAnalyzer::showCommunityDensity(const int* community, int communitycount)
 {
 	if (community == NULL)
@@ -541,7 +541,7 @@ void NetworkAnalyzer::showCommunityDensity(const int* community, int communityco
 	}
 	if (communitycount < 2)
 	{
-		std::cout << "²»´æÔÚÉçÇøÁ¬½Ó" << std::endl;
+		std::cout << "ä¸å­˜åœ¨ç¤¾åŒºè¿æ¥" << std::endl;
 		return;
 	}
 	int usernum = m_network.getUsernum();
@@ -578,10 +578,10 @@ void NetworkAnalyzer::showCommunityDensity(const int* community, int communityco
 				}
 			}
 			long long maxedge = 1LL * communitysize[i] * communitysize[j];
-			std::cout << "ÉçÇø" << i + 1 << "--ÉçÇø" << j + 1 << std::endl;
-			std::cout << "Êµ¼ÊÁ¬½ÓÊıÁ¿:" << edgecount << std::endl;
-			std::cout << "×î´óÁ¬½ÓÊıÁ¿:" << maxedge << std::endl;
-			std::printf("ÉçÇøÁ¬½ÓÃÜ¶È: %.2f%%\n", 100.0 * edgecount / maxedge);
+			std::cout << "ç¤¾åŒº" << i + 1 << "--ç¤¾åŒº" << j + 1 << std::endl;
+			std::cout << "å®é™…è¿æ¥æ•°é‡:" << edgecount << std::endl;
+			std::cout << "æœ€å¤§è¿æ¥æ•°é‡:" << maxedge << std::endl;
+			std::printf("ç¤¾åŒºè¿æ¥å¯†åº¦: %.2f%%\n", 100.0 * edgecount / maxedge);
 			std::cout << std::endl;
 
 		}
@@ -589,7 +589,7 @@ void NetworkAnalyzer::showCommunityDensity(const int* community, int communityco
 	delete[] communitysize;
 }
 
-//¹²Í¬ºÃÓÑÍÆ¼öº¯Êı
+//å…±åŒå¥½å‹æ¨èå‡½æ•°
 void NetworkAnalyzer::recommendFriends(const std::string& id)
 {
 	int targetindex = m_network.findIndex(id);
@@ -640,28 +640,28 @@ void NetworkAnalyzer::recommendFriends(const std::string& id)
 			++count;
 		}
 	}
-	std::cout << "µ±Ç°ÓÃ»§:" << m_network.m_users.getUser(targetindex)->getname() << " ÓÃ»§ID:" << id << std::endl;
+	std::cout << "å½“å‰ç”¨æˆ·:" << m_network.m_users.getUser(targetindex)->getname() << " ç”¨æˆ·ID:" << id << std::endl;
 	if (count != 0)
 	{
 		quickSort(recommend, 0, count - 1);
-		std::cout << "ÍÆ¼ö¿ÉÄÜÈÏÊ¶µÄÈËÈçÏÂ:" << std::endl;
+		std::cout << "æ¨èå¯èƒ½è®¤è¯†çš„äººå¦‚ä¸‹:" << std::endl;
 		std::cout << std::endl;
 		for (int i = 0; i < count; ++i)
 		{
-			std::cout << "ÍÆ¼öÅÅÃû:" << i + 1 << std::endl;
-			std::cout << "ÓÃ»§ID:" << m_network.m_users.getUser(recommend[i].userindex)->getid() << std::endl;
-			std::cout << "ÓÃ»§Ãû:" << m_network.m_users.getUser(recommend[i].userindex)->getname() << std::endl;
-			std::cout << "¹²Í¬ºÃÓÑÊıÁ¿:" << recommend[i].score << std::endl;
+			std::cout << "æ¨èæ’å:" << i + 1 << std::endl;
+			std::cout << "ç”¨æˆ·ID:" << m_network.m_users.getUser(recommend[i].userindex)->getid() << std::endl;
+			std::cout << "ç”¨æˆ·å:" << m_network.m_users.getUser(recommend[i].userindex)->getname() << std::endl;
+			std::cout << "å…±åŒå¥½å‹æ•°é‡:" << recommend[i].score << std::endl;
 			std::cout << std::endl;
 		}
 		std::cout << std::endl;
-		std::cout << "¹²ÍÆ¼ö" << count << "ÃûÓÃ»§" << std::endl;
+		std::cout << "å…±æ¨è" << count << "åç”¨æˆ·" << std::endl;
 	}
 	else
 	{
-		std::cout << "Ã»ÓĞ¿ÉÄÜÈÏÊ¶µÄÈË" << std::endl;
+		std::cout << "æ²¡æœ‰å¯èƒ½è®¤è¯†çš„äºº" << std::endl;
 		std::cout << std::endl;
-		std::cout << "¹²ÍÆ¼ö0ÃûÓÃ»§" << std::endl;
+		std::cout << "å…±æ¨è0åç”¨æˆ·" << std::endl;
 	}
 	delete[] exclude;
 	delete[] score;

@@ -2,27 +2,27 @@
 #include"user.h"
 
 
-//»ñÈ¡id
+//è·å–id
 string User::getid() const
 {
 	return m_userid;
 }
-//»ñÈ¡ÓÃ»§Ãû
+//è·å–ç”¨æˆ·å
 string User::getname() const
 {
 	return m_username;
 }
-//»ñÈ¡¸öÈË¼ò½é
+//è·å–ä¸ªäººç®€ä»‹
 string User::getoutline() const
 {
 	return m_personaloutline;
 }
-//»ñÈ¡×¢²áÊ±¼ä
+//è·å–æ³¨å†Œæ—¶é—´
 string User::getregtime() const
 {
 	return m_registertime;
 }
-//ĞŞ¸ÄÓÃ»§Ãû
+//ä¿®æ”¹ç”¨æˆ·å
 bool User::modifyname(const string& name)
 {
 	if (name.empty() || name.front() == ' ')
@@ -35,7 +35,7 @@ bool User::modifyname(const string& name)
 		return true;
 	}
 }
-//ĞŞ¸Ä¸öÈË¼ò½é
+//ä¿®æ”¹ä¸ªäººç®€ä»‹
 void User::modifyoutline(const string& outline)
 {
 	m_personaloutline = outline;

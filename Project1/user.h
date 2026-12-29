@@ -2,7 +2,7 @@
 #include<string>
 using namespace std;
 
-//ÓÃ»§Àà
+//ç”¨æˆ·ç±»
 class User
 {
 private:
@@ -11,9 +11,9 @@ private:
 	string m_personaloutline;
 	string m_registertime;
 public:
-	//Ä¬ÈÏ¹¹Ôìº¯Êı£¬³õÊ¼»¯Îª¿Õ×Ö·û´®
+	//é»˜è®¤æ„é€ å‡½æ•°ï¼Œåˆå§‹åŒ–ä¸ºç©ºå­—ç¬¦ä¸²
 	User() : m_userid(""),m_username(""),m_personaloutline(""),m_registertime(""){}
-	//ÓĞ²Î¹¹Ôìº¯Êı£¬³õÊ¼»¯Îª´«ÈëµÄÖµ
+	//æœ‰å‚æ„é€ å‡½æ•°ï¼Œåˆå§‹åŒ–ä¸ºä¼ å…¥çš„å€¼
 	User(const string& userid,const string& username,const string& personaloutline,const string& registertime) : m_userid(userid),m_username(username),m_personaloutline(personaloutline),m_registertime(registertime){}
 	string getid() const;
 	string getname() const;

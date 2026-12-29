@@ -3,7 +3,7 @@
 
 void runMenu(void);
 
-// ÒÔÏÂº¯ÊıÓÉ main.cpp ÊµÏÖ£¬²Ëµ¥Ö»Ğè´«ÈëÆÕÍ¨×Ö·û´®»òÕûÊı¡£
+// ä»¥ä¸‹å‡½æ•°ç”± main.cpp å®ç°ï¼Œèœå•åªéœ€ä¼ å…¥æ™®é€šå­—ç¬¦ä¸²æˆ–æ•´æ•°ã€‚
 int loadNetwork(void);
 int saveNetwork(void);
 int userCount(void);

@@ -1,6 +1,6 @@
 #include"socialnetwork.h"
 #include<iostream>
-//ÅóÓÑÁ´±í¿½±´¹¹Ôìº¯Êı(Éî¿½±´)
+//æœ‹å‹é“¾è¡¨æ‹·è´æ„é€ å‡½æ•°(æ·±æ‹·è´)
 FriendList::FriendList(const FriendList& other)
 {
 	this->m_head = new FriendNode(other.m_head->friendid,NULL);
@@ -15,7 +15,7 @@ FriendList::FriendList(const FriendList& other)
 	}
 
 }
-//ÅóÓÑÁ´±í¸³ÖµÔËËã·ûÖØÔØ(Éî¿½±´)
+//æœ‹å‹é“¾è¡¨èµ‹å€¼è¿ç®—ç¬¦é‡è½½(æ·±æ‹·è´)
 FriendList& FriendList::operator=(const FriendList& other)
 {
 	if (this != &other)
@@ -38,12 +38,12 @@ FriendList& FriendList::operator=(const FriendList& other)
 	return *this;
 }
 
-//»ñÈ¡ºÃÓÑ½ÚµãÊıÁ¿
+//è·å–å¥½å‹èŠ‚ç‚¹æ•°é‡
 int FriendList::getsize() const
 {
 	return m_size;
 }
-//ÅĞ¶ÏÊÇÓĞ¸ÃºÃÓÑ½Úµã
+//åˆ¤æ–­æ˜¯æœ‰è¯¥å¥½å‹èŠ‚ç‚¹
 bool FriendList::isFriend(const std::string& id) const
 {
 	FriendNode* tem = m_head;
@@ -57,7 +57,7 @@ bool FriendList::isFriend(const std::string& id) const
 	}
 	return false;
 }
-//Ìí¼ÓºÃÓÑ½Úµã
+//æ·»åŠ å¥½å‹èŠ‚ç‚¹
 bool FriendList::addFriend(const std::string& id,std::time_t addtime)
 {
 	if (id==m_head->friendid || isFriend(id))
@@ -70,7 +70,7 @@ bool FriendList::addFriend(const std::string& id,std::time_t addtime)
 	++m_size;
 	return true;
 }
-//É¾³ıºÃÓÑ½Úµã
+//åˆ é™¤å¥½å‹èŠ‚ç‚¹
 bool FriendList::removeFriend(const std::string& id)
 {
 	if (m_head->next == NULL )
@@ -94,7 +94,7 @@ bool FriendList::removeFriend(const std::string& id)
 	return false;
 }
 
-//Çå¿ÕÁ´±í
+//æ¸…ç©ºé“¾è¡¨
 void FriendList::clear()
 {
 	FriendNode* temp = m_head->next;
@@ -109,7 +109,7 @@ void FriendList::clear()
 	m_size = 0;
 }
 
-//ÅóÓÑÁ´±íµÄÎö¹¹º¯Êı
+//æœ‹å‹é“¾è¡¨çš„ææ„å‡½æ•°
 FriendList::~FriendList()
 {
 	clear();
@@ -117,7 +117,7 @@ FriendList::~FriendList()
 	m_head = NULL;
 }
 
-//Éç½»ÍøÂçÀàµÄÎö¹¹º¯Êı
+//ç¤¾äº¤ç½‘ç»œç±»çš„ææ„å‡½æ•°
 SocialNetwork::~SocialNetwork()
 {
 	for(int i = 0;i<m_capacity;++i)
@@ -127,7 +127,7 @@ SocialNetwork::~SocialNetwork()
 	delete[] m_friends;
 }
 
-//Éç½»ÍøÂçµÄ²éÕÒÓÃ»§ÏÂ±íº¯Êı
+//ç¤¾äº¤ç½‘ç»œçš„æŸ¥æ‰¾ç”¨æˆ·ä¸‹è¡¨å‡½æ•°
 int SocialNetwork::findIndex(const std::string& id)
 {
 	for (int i = 0; i < m_users.getsize(); ++i)
@@ -139,7 +139,7 @@ int SocialNetwork::findIndex(const std::string& id)
 	}
 	return -1;
 }
-//Ö¸ÕëÊı×éÀ©Èİº¯Êı
+//æŒ‡é’ˆæ•°ç»„æ‰©å®¹å‡½æ•°
 void SocialNetwork::expand()
 {
 	FriendList** temp = new FriendList * [m_capacity * 2]();
@@ -151,7 +151,7 @@ void SocialNetwork::expand()
 	m_capacity *= 2;
 	m_friends = temp;
 }
-//Éç½»ÍøÂçµÄÌí¼ÓÓÃ»§º¯Êı
+//ç¤¾äº¤ç½‘ç»œçš„æ·»åŠ ç”¨æˆ·å‡½æ•°
 bool SocialNetwork::addUser(const User& user)
 {
 	if (m_users.getsize() == m_capacity)
@@ -167,7 +167,7 @@ bool SocialNetwork::addUser(const User& user)
 	return true;
 }
 
-// Ö»ĞŞ¸ÄÓÃ»§×ÊÁÏ£¬ÓÃ»§ ID ºÍºÃÓÑ¹ØÏµ±£³Ö²»±ä
+// åªä¿®æ”¹ç”¨æˆ·èµ„æ–™ï¼Œç”¨æˆ· ID å’Œå¥½å‹å…³ç³»ä¿æŒä¸å˜
 bool SocialNetwork::modifyUserName(const std::string& id, const std::string& name)
 {
 	User* user = m_users.findUser(id);
@@ -185,13 +185,13 @@ bool SocialNetwork::modifyUserOutline(const std::string& id, const std::string& 
 	return true;
 }
 
-//Éç½»ÍøÂçÌí¼ÓºÃÓÑº¯Êı
+//ç¤¾äº¤ç½‘ç»œæ·»åŠ å¥½å‹å‡½æ•°
 bool SocialNetwork::addFriend(const std::string& id1, const std::string& id2)
 {
 	return addFriend(id1, id2, std::time(NULL));
 }
 
-// ¶ÁµµÊ±±£ÁôÔ­Ê±¼ä£¬Ë«·½Ê¹ÓÃÍ¬Ò»¸öÊ±¼ä´Á
+// è¯»æ¡£æ—¶ä¿ç•™åŸæ—¶é—´ï¼ŒåŒæ–¹ä½¿ç”¨åŒä¸€ä¸ªæ—¶é—´æˆ³
 bool SocialNetwork::addFriend(const std::string& id1, const std::string& id2, std::time_t addtime)
 {
 	if (id1 == id2 || addtime < 0)
@@ -216,7 +216,7 @@ bool SocialNetwork::addFriend(const std::string& id1, const std::string& id2, st
 	return true;
 }
 
-//Éç½»ÍøÂçÉ¾³ıºÃÓÑ²Ù×÷
+//ç¤¾äº¤ç½‘ç»œåˆ é™¤å¥½å‹æ“ä½œ
 bool SocialNetwork::removeFriend(const std::string& id1,const std::string& id2)
 {
 	if (id1 == id2)
@@ -236,7 +236,7 @@ bool SocialNetwork::removeFriend(const std::string& id1,const std::string& id2)
 	return false;
 }
 
-//É¾³ıÉç½»ÍøÂçÖĞµÄÓÃ»§
+//åˆ é™¤ç¤¾äº¤ç½‘ç»œä¸­çš„ç”¨æˆ·
 bool SocialNetwork::removeUser(const std::string& id)
 {
 	int index = findIndex(id);
@@ -264,7 +264,7 @@ bool SocialNetwork::removeUser(const std::string& id)
 	m_users.eraseUser(id);
 	return true;
 }
-//Éç½»ÍøÂçÅĞ¶ÏÊÇ·ñÎªºÃÓÑº¯Êı
+//ç¤¾äº¤ç½‘ç»œåˆ¤æ–­æ˜¯å¦ä¸ºå¥½å‹å‡½æ•°
 bool SocialNetwork::isFriend(const std::string& id1,const std::string& id2) 
 {
 	if (id1 == id2)
@@ -280,7 +280,7 @@ bool SocialNetwork::isFriend(const std::string& id1,const std::string& id2)
 	return m_friends[index1]->isFriend(id2)&&m_friends[index2]->isFriend(id1);
 }
 
-//Éç½»ÍøÂç»ñÈ¡ºÃÓÑÊıÁ¿º¯Êı
+//ç¤¾äº¤ç½‘ç»œè·å–å¥½å‹æ•°é‡å‡½æ•°
 int SocialNetwork::getFriendnum(const std::string& id)
 {
 	int index = findIndex(id);
@@ -291,7 +291,7 @@ int SocialNetwork::getFriendnum(const std::string& id)
 	return m_friends[index]->getsize();
 }
 
-//Éç½»ÍøÂç»ñÈ¡ÓÃ»§ÊıÁ¿º¯Êı
+//ç¤¾äº¤ç½‘ç»œè·å–ç”¨æˆ·æ•°é‡å‡½æ•°
 int SocialNetwork::getUsernum()const
 {
 	return m_users.getsize();
@@ -311,7 +311,7 @@ int SocialNetwork::getFriendCount(int index) const
 	return m_friends[index]->getsize();
 }
 
-// k ´Ó 0 ¿ªÊ¼£¬Ìø¹ıÍ·½Úµã
+// k ä» 0 å¼€å§‹ï¼Œè·³è¿‡å¤´èŠ‚ç‚¹
 bool SocialNetwork::getFriendAt(int index, int k, std::string& friendid, std::time_t& addtime) const
 {
 	if (k < 0 || k >= getFriendCount(index))
@@ -328,26 +328,26 @@ bool SocialNetwork::getFriendAt(int index, int k, std::string& friendid, std::ti
 	return true;
 }
 
-//Éç½»ÍøÂçÕ¹Ê¾ºÃÓÑÓÃĞÅÏ¢º¯Êı
+//ç¤¾äº¤ç½‘ç»œå±•ç¤ºå¥½å‹ç”¨ä¿¡æ¯å‡½æ•°
 void SocialNetwork::showFriends(const std::string& id)
 {
 	int index = findIndex(id);
 	if (index == -1)
 	{
-		std::cout << "ÓÃ»§²»´æÔÚ" << std::endl;
+		std::cout << "ç”¨æˆ·ä¸å­˜åœ¨" << std::endl;
 		return;
 	}
-	std::cout << "µ±Ç°ÓÃ»§:" << m_users.getUser(index)->getname() << std::endl;
-	std::cout << "ÓÃ»§ID:" << id << std::endl;
+	std::cout << "å½“å‰ç”¨æˆ·:" << m_users.getUser(index)->getname() << std::endl;
+	std::cout << "ç”¨æˆ·ID:" << id << std::endl;
 	std::cout << "\n";
 	FriendNode* p = m_friends[index]->m_head->next;
 	if (p == NULL)
 	{
-		std::cout<<"µ±Ç°ÓÃ»§ÔİÊ±Ã»ÓĞºÃÓÑ"<<std::endl;
-		std::cout << "ºÃÓÑ×ÜÊı:0" << std::endl;
+		std::cout<<"å½“å‰ç”¨æˆ·æš‚æ—¶æ²¡æœ‰å¥½å‹"<<std::endl;
+		std::cout << "å¥½å‹æ€»æ•°:0" << std::endl;
 		return;
 	}
-	std::cout << "ºÃÓÑID    " << " ÓÃ»§Ãû    " << " ½¨Á¢ºÃÓÑ¹ØÏµÊ±¼ä    " << std::endl;
+	std::cout << "å¥½å‹ID    " << " ç”¨æˆ·å    " << " å»ºç«‹å¥½å‹å…³ç³»æ—¶é—´    " << std::endl;
 	while (p) {
 		User* user = m_users.findUser(p->friendid);
 		if (user != NULL)
@@ -358,10 +358,10 @@ void SocialNetwork::showFriends(const std::string& id)
 		
 	}
 	std::cout << "\n";
-	std::cout << "ºÃÓÑ×ÜÊı:" << getFriendnum(id) << std::endl;
+	std::cout << "å¥½å‹æ€»æ•°:" << getFriendnum(id) << std::endl;
 }
 
-//»ñÈ¡Éç½»ÍøÂçµÄ±ßÊıÁ¿º¯Êı
+//è·å–ç¤¾äº¤ç½‘ç»œçš„è¾¹æ•°é‡å‡½æ•°
 int SocialNetwork::getEdgeCount()const
 {
 	int sum = 0;
@@ -373,7 +373,7 @@ int SocialNetwork::getEdgeCount()const
 }
 
 
-//Éç½»ÍøÂçµÄ¿½±´¹¹Ôìº¯Êı(Éî¿½±´)
+//ç¤¾äº¤ç½‘ç»œçš„æ‹·è´æ„é€ å‡½æ•°(æ·±æ‹·è´)
 SocialNetwork::SocialNetwork(const SocialNetwork& other): m_users(other.m_users),m_capacity(other.m_capacity)
 {
 	this->m_friends = new FriendList * [other.m_capacity]();
@@ -385,7 +385,7 @@ SocialNetwork::SocialNetwork(const SocialNetwork& other): m_users(other.m_users)
 	
 }
 
-//Éç½»ÍøÂçµÄ¸³ÖµÔËËã·ûÖØÔØ(Éî¿½±´)
+//ç¤¾äº¤ç½‘ç»œçš„èµ‹å€¼è¿ç®—ç¬¦é‡è½½(æ·±æ‹·è´)
 SocialNetwork& SocialNetwork::operator=(const SocialNetwork& other)
 {
 	if (this == &other)
@@ -409,7 +409,7 @@ SocialNetwork& SocialNetwork::operator=(const SocialNetwork& other)
 	return *this;
 }
 
-//Éç½»ÍøÂçµÄ¹ã¶ÈÓÅÏÈËÑË÷
+//ç¤¾äº¤ç½‘ç»œçš„å¹¿åº¦ä¼˜å…ˆæœç´¢
 void SocialNetwork::BFS(const std::string& id)
 {
 	int index = findIndex(id);
@@ -425,7 +425,7 @@ void SocialNetwork::BFS(const std::string& id)
 	{
 		int front;
 		cq.dequeue(front);
-		cout << "ÓÃ»§ID:" << m_users.getUser(front)->getid() << " ÓÃ»§Ãû:" << m_users.getUser(front)->getname() << " ¸öÈË¼ò½é:" << m_users.getUser(front)->getoutline() << " ×¢²áÈÕÆÚ:" << m_users.getUser(front)->getregtime() << endl;
+		cout << "ç”¨æˆ·ID:" << m_users.getUser(front)->getid() << " ç”¨æˆ·å:" << m_users.getUser(front)->getname() << " ä¸ªäººç®€ä»‹:" << m_users.getUser(front)->getoutline() << " æ³¨å†Œæ—¥æœŸ:" << m_users.getUser(front)->getregtime() << endl;
 		const FriendNode* temp = m_friends[front]->m_head->next;
 		while (temp)
 		{
@@ -441,11 +441,11 @@ void SocialNetwork::BFS(const std::string& id)
 	}
 	delete[] visited;
 }
-//Éç½»ÍøÂçµÄÉî¶ÈÓÅÏÈËÑË÷¸¨Öúº¯Êı
+//ç¤¾äº¤ç½‘ç»œçš„æ·±åº¦ä¼˜å…ˆæœç´¢è¾…åŠ©å‡½æ•°
 void SocialNetwork::DFSHelper(int index, int* visited)
 {
 	visited[index] = 1;
-	cout << "ÓÃ»§ID:" << m_users.getUser(index)->getid() << " ÓÃ»§Ãû:" << m_users.getUser(index)->getname() << " ¸öÈË¼ò½é:" << m_users.getUser(index)->getoutline() << " ×¢²áÈÕÆÚ:" << m_users.getUser(index)->getregtime() << endl;
+	cout << "ç”¨æˆ·ID:" << m_users.getUser(index)->getid() << " ç”¨æˆ·å:" << m_users.getUser(index)->getname() << " ä¸ªäººç®€ä»‹:" << m_users.getUser(index)->getoutline() << " æ³¨å†Œæ—¥æœŸ:" << m_users.getUser(index)->getregtime() << endl;
 	FriendNode* temp = m_friends[index]->m_head->next;
 	while (temp)
 	{
@@ -458,7 +458,7 @@ void SocialNetwork::DFSHelper(int index, int* visited)
 		temp = temp->next;
 	}
 }
-//Éç½»ÍøÂçµÄÉî¶ÈÓÅÏÈËÑË÷º¯Êı
+//ç¤¾äº¤ç½‘ç»œçš„æ·±åº¦ä¼˜å…ˆæœç´¢å‡½æ•°
 void SocialNetwork::DFS(const std::string& id)
 {
 	int index = findIndex(id);

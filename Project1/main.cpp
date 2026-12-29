@@ -6,7 +6,7 @@
 #include "networkanalyzer.h"
 #include "tools.h"
 
-// ÔÚÕâÀï°Ñ²Ëµ¥µÄÆÕÍ¨º¯Êý½Óµ½ÒÑÓÐµÄ C++ Ä£¿é£¬ËùÓÐ²Ù×÷¹²ÓÃÍ¬Ò»·ÝÊý¾Ý¡£
+// åœ¨è¿™é‡ŒæŠŠèœå•çš„æ™®é€šå‡½æ•°æŽ¥åˆ°å·²æœ‰çš„ C++ æ¨¡å—ï¼Œæ‰€æœ‰æ“ä½œå…±ç”¨åŒä¸€ä»½æ•°æ®ã€‚
 static SocialNetwork network;
 static NetworkAnalyzer analyzer(network);
 
@@ -41,18 +41,18 @@ void showUserInfo(const char* id)
 	if (index >= 0)
 	{
 		const User* user = network.getUser(index);
-		printf("  ÓÃ»§ ID£º%s\n  ÓÃ»§Ãû£º%s\n", id, user->getname().c_str());
+		printf("  ç”¨æˆ· IDï¼š%s\n  ç”¨æˆ·åï¼š%s\n", id, user->getname().c_str());
 	}
 }
 
 void showAllUsers(void)
 {
 	int count = userCount();
-	printf("ÓÃ»§×ÜÊý£º%d\n", count);
+	printf("ç”¨æˆ·æ€»æ•°ï¼š%d\n", count);
 	for (int i = 0; i < count; i++)
 	{
 		const User* user = network.getUser(i);
-		printf("%s  %s  ºÃÓÑÊý£º%d  ¼ò½é£º%s  ×¢²áÊ±¼ä£º%s\n",
+		printf("%s  %s  å¥½å‹æ•°ï¼š%d  ç®€ä»‹ï¼š%s  æ³¨å†Œæ—¶é—´ï¼š%s\n",
 			user->getid().c_str(), user->getname().c_str(), network.getFriendCount(i),
 			user->getoutline().c_str(), user->getregtime().c_str());
 	}
