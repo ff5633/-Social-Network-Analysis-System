@@ -44,11 +44,6 @@ int Userlist::getsize() const
 {
 	return m_num;
 }
-//判断是否为空
-bool Userlist::isempty() const
-{
-	return m_num == 0;
-}
 //获取指定位置的用户
 User* Userlist::getUser(int index)
 {

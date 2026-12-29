@@ -5,6 +5,8 @@
 #include "menu.h"
 
 #define ID_SIZE 256
+#define NAME_SIZE 256
+#define OUTLINE_SIZE 1024
 static int saved = 1;  // 1 表示已保存，0 表示上次自动保存失败
 
 // 一次读一整行。输入过长时丢弃整行，避免把截短的 ID 当成另一个人。
@@ -71,26 +73,38 @@ static int confirm(const char* prompt)
 	return strcmp(answer, "y") == 0 || strcmp(answer, "Y") == 0;
 }
 
-static void createUser(void)
+// 添加和修改用户时使用相同的输入规则
+static int inputName(const char* prompt, char* name)
 {
-	char id[ID_SIZE], name[256], outline[1024];
-	if (!inputId("请输入用户 ID：", id))
-		return;
-	while (1)
+	while (readLine(prompt, name, NAME_SIZE))
 	{
-		if (!readLine("请输入用户名：", name, sizeof(name)))
-			return;
 		if (name[0] != '\0' && name[0] != ' ' && name[0] != '\t' && !strchr(name, '|'))
-			break;
+			return 1;
 		puts("用户名不能为空、以空白开头或包含竖线。");
 	}
-	if (!readLine("请输入个人简介（可直接回车跳过）：", outline, sizeof(outline)))
-		return;
-	if (strchr(outline, '|'))
+	return 0;
+}
+
+static int inputOutline(const char* prompt, char* outline)
+{
+	while (readLine(prompt, outline, OUTLINE_SIZE))
 	{
-		puts("添加失败：个人简介不能包含竖线 |，请重试。");
-		return;
+		if (!strchr(outline, '|'))
+			return 1;
+		puts("个人简介不能包含竖线 |，请重新输入。");
 	}
+	return 0;
+}
+
+static void createUser(void)
+{
+	char id[ID_SIZE], name[NAME_SIZE], outline[OUTLINE_SIZE];
+	if (!inputId("请输入用户 ID：", id))
+		return;
+	if (!inputName("请输入用户名：", name))
+		return;
+	if (!inputOutline("请输入个人简介（可直接回车跳过）：", outline))
+		return;
 	if (addUser(id, name, outline))
 	{
 		puts("添加用户成功。");
@@ -126,20 +140,59 @@ static void deleteUser(void)
 		puts("删除用户失败，请核对输入。");
 }
 
+static void editUser(int choice)
+{
+	char id[ID_SIZE], name[NAME_SIZE], outline[OUTLINE_SIZE];
+	int ok;
+	if (!inputId("请输入要修改的用户 ID：", id))
+		return;
+	if (!userExists(id))
+	{
+		puts("修改失败：该用户不存在。");
+		return;
+	}
+	showUserInfo(id);
+	if (choice == 4)
+	{
+		if (!inputName("请输入新用户名：", name))
+			return;
+		ok = modifyUserName(id, name);
+	}
+	else
+	{
+		if (!inputOutline("请输入新简介（直接回车清空）：", outline))
+			return;
+		ok = modifyUserOutline(id, outline);
+	}
+	if (ok)
+	{
+		puts("用户资料修改成功。");
+		saved = saveNetwork();
+	}
+	else
+		puts("修改失败，请核对输入。");
+}
+
 static void userMenu(void)
 {
+	int choice;
 	while (1)
 	{
 		puts("\n========== 用户管理 ==========");
 		puts("1. 添加用户");
 		puts("2. 删除用户");
 		puts("3. 查看所有用户");
+		puts("4. 修改用户名");
+		puts("5. 修改个人简介");
 		puts("0. 返回上一级");
-		switch (inputChoice(3))
+		choice = inputChoice(5);
+		switch (choice)
 		{
 		case 1: createUser(); break;
 		case 2: deleteUser(); break;
 		case 3: showAllUsers(); break;
+		case 4:
+		case 5: editUser(choice); break;
 		case 0: return;
 		}
 	}
@@ -155,8 +208,9 @@ static void friendMenu(void)
 		puts("1. 添加好友");
 		puts("2. 删除好友");
 		puts("3. 查看好友列表");
+		puts("4. 查询好友关系");
 		puts("0. 返回上一级");
-		choice = inputChoice(3);
+		choice = inputChoice(4);
 		if (choice == 0)
 			return;
 		if (choice == 3)
@@ -169,6 +223,18 @@ static void friendMenu(void)
 		if (!inputId("请输入第一个用户 ID：", first) ||
 			!inputId("请输入第二个用户 ID：", second))
 			return;
+		if (choice == 4)
+		{
+			if (!userExists(first) || !userExists(second))
+				puts("查询失败：用户不存在，请核对输入。");
+			else if (strcmp(first, second) == 0)
+				puts("请指定两个不同的用户。");
+			else if (isFriend(first, second))
+				printf("%s 和 %s 是好友。\n", first, second);
+			else
+				printf("%s 和 %s 不是好友。\n", first, second);
+			continue;
+		}
 		if (choice == 1)
 		{
 			if (!addFriend(first, second))
@@ -233,13 +299,16 @@ static void queryMenu(void)
 static void analysisMenu(void)
 {
 	int choice, count, target;
+	char id[ID_SIZE];
 	while (1)
 	{
 		puts("\n========== 网络分析 ==========");
 		puts("1. 连通分量分析");
 		puts("2. GN 社区划分和社区间连接密度");
+		puts("3. 广度优先遍历（BFS）");
+		puts("4. 深度优先遍历（DFS）");
 		puts("0. 返回上一级");
-		choice = inputChoice(2);
+		choice = inputChoice(4);
 		if (choice == 0)
 			return;
 		count = userCount();
@@ -247,12 +316,32 @@ static void analysisMenu(void)
 			puts("当前网络没有用户，无法分析。");
 		else if (choice == 1)
 			connectedComponents();
-		else
+		else if (choice == 2)
 		{
 			puts("目标社区数（0 取消）");
 			target = inputChoice(count);
 			if (target > 0)
 				girvanNewman(target);
+		}
+		else
+		{
+			if (!inputId("请输入起点用户 ID：", id))
+				return;
+			if (!userExists(id))
+			{
+				puts("遍历失败：该用户不存在。");
+				continue;
+			}
+			if (choice == 3)
+			{
+				puts("广度优先遍历（BFS）：");
+				breadthFirst(id);
+			}
+			else
+			{
+				puts("深度优先遍历（DFS）：");
+				depthFirst(id);
+			}
 		}
 	}
 }

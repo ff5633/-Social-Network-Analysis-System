@@ -25,6 +25,16 @@ int removeUser(const char* id)
 	return network.removeUser(id);
 }
 
+int modifyUserName(const char* id, const char* name)
+{
+	return network.modifyUserName(id, name);
+}
+
+int modifyUserOutline(const char* id, const char* outline)
+{
+	return network.modifyUserOutline(id, outline);
+}
+
 void showUserInfo(const char* id)
 {
 	int index = network.findIndex(id);
@@ -58,6 +68,11 @@ int removeFriend(const char* first, const char* second)
 	return network.removeFriend(first, second);
 }
 
+int isFriend(const char* first, const char* second)
+{
+	return network.isFriend(first, second);
+}
+
 void showFriends(const char* id) { network.showFriends(id); }
 
 void shortestPath(const char* first, const char* second)
@@ -73,6 +88,8 @@ void commonFriends(const char* first, const char* second)
 void recommendFriends(const char* id) { analyzer.recommendFriends(id); }
 void connectedComponents(void) { analyzer.connectedComponents(); }
 void girvanNewman(int target) { analyzer.girvanNewman(target); }
+void breadthFirst(const char* id) { network.BFS(id); }
+void depthFirst(const char* id) { network.DFS(id); }
 
 int main()
 {

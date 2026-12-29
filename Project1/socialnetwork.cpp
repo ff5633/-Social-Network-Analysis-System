@@ -43,11 +43,6 @@ int FriendList::getsize() const
 {
 	return m_size;
 }
-//判断是否有好友节点
-bool FriendList::isempty() const
-{
-	return m_size == 0;
-}
 //判断是有该好友节点
 bool FriendList::isFriend(const std::string& id) const
 {
@@ -169,6 +164,24 @@ bool SocialNetwork::addUser(const User& user)
 	}
 	FriendList* newuser = new FriendList(user.getid());
 	m_friends[m_users.getsize() - 1] = newuser;
+	return true;
+}
+
+// 只修改用户资料，用户 ID 和好友关系保持不变
+bool SocialNetwork::modifyUserName(const std::string& id, const std::string& name)
+{
+	User* user = m_users.findUser(id);
+	return user != NULL && user->modifyname(name);
+}
+
+bool SocialNetwork::modifyUserOutline(const std::string& id, const std::string& outline)
+{
+	User* user = m_users.findUser(id);
+	if (user == NULL)
+	{
+		return false;
+	}
+	user->modifyoutline(outline);
 	return true;
 }
 

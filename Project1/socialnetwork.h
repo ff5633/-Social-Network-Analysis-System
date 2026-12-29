@@ -10,7 +10,6 @@ struct FriendNode
 	std::string friendid;
 	FriendNode* next;
 	std::time_t addtime;
-	FriendNode() : friendid(""),next(NULL),addtime(0) {}
 	FriendNode(const std::string& id,FriendNode* next=NULL,std::time_t t=0) : friendid(id),next(next),addtime(t) {}
 };
 class FriendList;
@@ -31,6 +30,8 @@ public:
 	void expand();
 	int findIndex(const std::string& id);
 	bool addUser(const User& user);
+	bool modifyUserName(const std::string& id, const std::string& name);
+	bool modifyUserOutline(const std::string& id, const std::string& outline);
 	bool addFriend(const std::string& id1, const std::string& id2);
 	bool addFriend(const std::string& id1, const std::string& id2, std::time_t addtime);
 	bool removeFriend(const std::string& id1, const std::string& id2);
@@ -65,7 +66,6 @@ public:
 	bool isFriend(const std::string& id) const;
 	bool removeFriend(const std::string& id);
 	int getsize() const;
-	bool isempty() const;
 	void clear();
 };
 

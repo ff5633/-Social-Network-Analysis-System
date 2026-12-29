@@ -22,5 +22,4 @@ public:
 	User* findUser(const string& id);
 	User* getUser(int index);
 	int getsize()const;
-	bool isempty()const;
 };
