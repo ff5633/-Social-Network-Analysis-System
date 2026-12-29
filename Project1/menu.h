@@ -1,12 +1,9 @@
-ï»¿#pragma once
+#pragma once
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 void runMenu(void);
 
-// ä»¥ä¸‹å‡½æ•°ç”± main.cpp å®ç°ï¼Œèœå•åªéœ€ä¼ å…¥æ™®é€šå­—ç¬¦ä¸²æˆ–æ•´æ•°ã€‚
+// ÒÔÏÂº¯ÊıÓÉ main.cpp ÊµÏÖ£¬²Ëµ¥Ö»Ğè´«ÈëÆÕÍ¨×Ö·û´®»òÕûÊı¡£
 int loadNetwork(void);
 int saveNetwork(void);
 int userCount(void);
@@ -24,6 +21,3 @@ void recommendFriends(const char* id);
 void connectedComponents(void);
 void girvanNewman(int target);
 
-#ifdef __cplusplus
-}
-#endif
