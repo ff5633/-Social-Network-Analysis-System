@@ -374,7 +374,7 @@ int main(int argc, char** argv) {
     QSettings settings("SocialGraph","Desktop");
     QString dir=app.arguments().value(1);
     if (dir.isEmpty()) dir=QFileDialog::getExistingDirectory(nullptr,
-        "选择控制台存档目录（新建网络请选择空目录）",settings.value("folder",QDir::currentPath()).toString());
+        "选择可视化版存档目录（新建网络请选择空目录）",settings.value("desktopFolder",QDir::currentPath()).toString());
     if (dir.isEmpty()) return 0;
     if (!QDir::setCurrent(dir)) {
         QMessageBox::critical(nullptr,"目录不可用","无法进入所选存档目录。");
@@ -382,7 +382,7 @@ int main(int argc, char** argv) {
     }
     Window window;
     if (!window.start()) return 1;
-    settings.setValue("folder",QDir::currentPath());
+    settings.setValue("desktopFolder",QDir::currentPath());
     window.show();
     return app.exec();
 }

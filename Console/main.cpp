@@ -93,9 +93,7 @@ void depthFirst(const char* id) { network.DFS(id); }
 
 int main()
 {
-#ifdef _WIN32
 	std::system("chcp 65001 >nul");
-#endif
 	runMenu();
 	return 0;
 }

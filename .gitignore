@@ -411,9 +411,10 @@ users.txt.bak
 friends.txt.bak
 *.pro.user*
 /build-*/
+/Desktop/build*/
 Desktop/.qmake.stash
 Desktop/Makefile*
 Desktop/SocialGraph
 
-!demo/users.txt
-!demo/friends.txt
+!Desktop/demo/users.txt
+!Desktop/demo/friends.txt

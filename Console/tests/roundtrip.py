@@ -1,5 +1,4 @@
 """Run with an absolute or relative path to the compiled console executable."""
-import csv
 from pathlib import Path
 import subprocess
 import sys
@@ -19,23 +18,14 @@ with tempfile.TemporaryDirectory() as tmp:
                      encoding="utf-8")
     friends.write_text("001|002|1735689600\n001|003|1735689601\n002|003|1735689602\n", encoding="utf-8")
     run("5\n1\n0\n0\n")
-    with report.open(encoding="utf-8-sig", newline="") as stream:
-        rows = list(csv.reader(stream))
-    assert len(rows) == 4 and all(len(row) == 9 for row in rows)
-    assert all(row[5:8] == ["2", "2", "1"] for row in rows[1:])
-    assert any(row[:4] == ["001", '张,"三"', "002", "'=1+1"] and row[8] == "1735689600"
-               for row in rows)
-    assert len(friends.read_text().splitlines()) == 3
+    assert not report.exists()
+    assert len(friends.read_text(encoding="utf-8").splitlines()) == 3
+    assert '张,"三"' in users.read_text(encoding='utf-8')
     assert "加载成功" in run("0\n")
-    # Simulate an unwritable staging file. TXT should still update.
-    (root / "friends_report.csv.tmp").mkdir()
-    old = report.read_bytes()
-    assert "明细表未更新" in run("2\n2\n001\n002\n0\n0\n")
-    assert len(friends.read_text().splitlines()) == 2 and report.read_bytes() == old
-    (root / "friends_report.csv.tmp").rmdir()
-    run("5\n1\n0\n0\n")
-    assert len(report.read_text(encoding="utf-8-sig").splitlines()) == 3
+    run("2\n2\n001\n002\n0\n0\n")
+    assert len(friends.read_text(encoding="utf-8").splitlines()) == 2
+    assert not report.exists() and not (root / "friends_report.csv.tmp").exists()
     friends.write_text("001|999|1735689600\n",encoding="utf-8")
     assert "加载失败" in run("0\n")
     assert friends.read_text() == "001|999|1735689600\n"
-print("Round-trip and report checks passed.")
+print("Console round-trip checks passed.")
