@@ -54,7 +54,7 @@ User* Userlist::getUser(int index)
 	return &m_users[index];
 }
 //查找用户
-User* Userlist::findUser(const string& id)
+User* Userlist::findUser(const std::string& id)
 {
 	for (int i = 0; i < m_num; ++i)
 	{
@@ -92,7 +92,7 @@ bool Userlist::addUser(const User& user)
 	return true;
 }
 //删除用户
-bool Userlist::eraseUser(const string& id)
+bool Userlist::eraseUser(const std::string& id)
 {
 	User* p = findUser(id);
 	if (p == NULL)

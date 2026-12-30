@@ -18,8 +18,8 @@ public:
 	Userlist& operator=(const Userlist& other);
 	~Userlist();
 	bool addUser(const User& user);
-	bool eraseUser(const string& id);
-	User* findUser(const string& id);
+	bool eraseUser(const std::string& id);
+	User* findUser(const std::string& id);
 	User* getUser(int index);
 	int getsize()const;
 };
