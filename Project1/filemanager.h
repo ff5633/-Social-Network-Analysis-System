@@ -5,4 +5,4 @@
 int loadData(SocialNetwork* network);
 
 // 保存成功返回 1，失败返回 0
-int saveData(SocialNetwork* network);
+int saveData(SocialNetwork* network, bool* reportSaved = nullptr);

@@ -5,6 +5,51 @@
 #include <time.h>
 #include <errno.h>
 #include "filemanager.h"
+#include "friendreport.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+static bool writeCsvLine(FILE* file, const std::vector<std::string>& fields)
+{
+    std::string line;
+    for (const auto& s : fields) {
+        if (!line.empty()) line += ',';
+        line += '"';
+        // 防止表格软件把外部输入解释为公式。
+        auto pos = s.find_first_not_of(" \t\r\n");
+        if (pos != std::string::npos && std::string("=+-@").find(s[pos]) != std::string::npos)
+            line += '\'';
+        for (char c : s) {
+            if (c == '"') line += '"';
+            line += c;
+        }
+        line += '"';
+    }
+    line += "\r\n";
+    return std::fwrite(line.data(), 1, line.size(), file) == line.size();
+}
+
+// CSV 是可重新生成的查看副本。单独替换，失败不影响两份正式存档。
+static bool writeFriendReport(SocialNetwork& net)
+{
+    const char* tmp = "friends_report.csv.tmp";
+    const char* dest = "friends_report.csv";
+    FILE* file = std::fopen(tmp, "wb");
+    if (!file) return false;
+    bool ok = std::fputs("\xEF\xBB\xBF", file) >= 0 && writeCsvLine(file, reportHeaders());
+    for (const auto& row : friendRows(net))
+        if (ok) ok = writeCsvLine(file, reportFields(net, row));
+    if (std::fclose(file) != 0) ok = false;
+#ifdef _WIN32
+    if (ok) ok = MoveFileExA(tmp, dest, MOVEFILE_REPLACE_EXISTING) != 0;
+#else
+    if (ok) ok = std::rename(tmp, dest) == 0;
+#endif
+    if (!ok) std::remove(tmp);
+    return ok;
+}
 
 // 先读用户，再读好友。两份数据都正确才替换当前网络。
 int loadData(SocialNetwork* network)
@@ -133,8 +178,9 @@ int loadData(SocialNetwork* network)
 }
 
 // 写入临时文件，两个文件都写完并关闭成功后再替换旧存档。
-int saveData(SocialNetwork* network)
+int saveData(SocialNetwork* network, bool* reportSaved)
 {
+	if (reportSaved) *reportSaved = false;
 	FILE* users = fopen("users.txt.tmp", "w");
 	FILE* friends = fopen("friends.txt.tmp", "w");
 	if (users == NULL || friends == NULL)
@@ -222,6 +268,9 @@ int saveData(SocialNetwork* network)
 	}
 	if (userBackup) remove("users.txt.bak");
 	if (friendBackup) remove("friends.txt.bak");
+	bool exported = writeFriendReport(*network);
+	if (reportSaved) *reportSaved = exported;
+	if (!exported) printf("好友明细表未更新，请关闭占用 CSV 的程序后重新保存。\n");
 	printf("保存成功：共 %d 名用户，%d 条好友关系\n", n, network->getEdgeCount());
 	return 1;
 }

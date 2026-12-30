@@ -6,6 +6,8 @@
 //社交网络最短路径分析
 void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string& endid)
 {
+	matches.clear();
+	groups.clear();
 	int index1 = m_network.findIndex(startid);
 	int index2 = m_network.findIndex(endid);
 	if (index1 == -1 || index2 == -1)
@@ -14,7 +16,8 @@ void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string
 	}
 	if (startid == endid)
 	{
-		std::cout << "最短距离为: 0 " << std::endl;
+		matches.push_back(index1);
+		output << "最短距离为: 0 " << std::endl;
 		return;
 	}
 	int usernum = m_network.getUsernum();
@@ -48,7 +51,7 @@ void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string
 	}
 	if (distance[index2] == -1)
 	{
-		std::cout << "这两个用户之间不存在好友关系路径" << std::endl;
+		output << "这两个用户之间不存在好友关系路径" << std::endl;
 		delete[]distance;
 		delete[]previous;
 		return;
@@ -60,20 +63,21 @@ void NetworkAnalyzer::shortestPath(const std::string& startid, const std::string
 		s.push(nowindex);
 		nowindex = previous[nowindex];
 	}
-	std::cout << "最短路径:";
+	output << "最短路径:";
 	while (!s.isempty())
 	{
 		int val;
 		s.pop(val);
-		std::cout << m_network.m_users.getUser(val)->getid();
+		matches.push_back(val);
+		output << m_network.m_users.getUser(val)->getid();
 		if (!s.isempty())
 		{
-			std::cout << "->" ;
+			output << "->" ;
 		}
 	}
-	std::cout << std::endl;
-	std::cout << "最短距离:" << distance[index2] << std::endl;
-	std::cout << "中间联系人数量:" << distance[index2] - 1 << std::endl;
+	output << std::endl;
+	output << "最短距离:" << distance[index2] << std::endl;
+	output << "中间联系人数量:" << distance[index2] - 1 << std::endl;
 	delete[]distance;
 	delete[]previous;
 }
@@ -83,7 +87,8 @@ void NetworkAnalyzer::componentDFS(int index, int* visited, int& count)
 {
 	visited[index] = 1;
 	++count;
-	std::cout << m_network.m_users.getUser(index)->getid() << " ";
+	groups[index] = currentGroup;
+	output << m_network.m_users.getUser(index)->getid() << " ";
 	FriendNode* cur = m_network.m_friends[index]->m_head->next;
 	while (cur)
 	{
@@ -99,6 +104,8 @@ void NetworkAnalyzer::componentDFS(int index, int* visited, int& count)
 //社交网络连通分量分析函数
 void NetworkAnalyzer::connectedComponents()
 {
+	matches.clear();
+	groups.resize(m_network.getUsernum());
 	int* visited = new int[m_network.getUsernum()]();
 	int componentcount = 0;
 	int maxcount = 0;
@@ -107,24 +114,27 @@ void NetworkAnalyzer::connectedComponents()
 		if (!visited[i])
 		{
 			int count = 0;
-			std::cout << "第" << ++componentcount << "个连通分量:" << std::endl;
+			output << "第" << ++componentcount << "个连通分量:" << std::endl;
+			currentGroup = componentcount - 1;
 			componentDFS(i, visited, count);
-			std::cout << "\n用户数量:" << count << std::endl;
-			std::cout << std::endl;
+			output << "\n用户数量:" << count << std::endl;
+			output << std::endl;
 			if (count > maxcount)
 			{
 				maxcount = count;
 			}
 		}
 	}
-	std::cout << "连通分量总数:" << componentcount << std::endl;
-	std::cout << "最大连通分量人数:" << maxcount << std::endl;
+	output << "连通分量总数:" << componentcount << std::endl;
+	output << "最大连通分量人数:" << maxcount << std::endl;
 	delete[]visited;
 }
 
 //分析两个用户之间的共同好友
 void NetworkAnalyzer::commonFriends(const std::string& id1, const std::string& id2)
 {
+	matches.clear();
+	groups.clear();
 	if (id1 == id2)
 	{
 		return;
@@ -148,7 +158,8 @@ void NetworkAnalyzer::commonFriends(const std::string& id1, const std::string& i
 				int temindex = m_network.findIndex(fri1->friendid);
 				if (temindex != -1)
 				{
-					std::cout << "用户ID:" << fri1->friendid << "    " << "用户名:" << m_network.m_users.getUser(temindex)->getname() << std::endl;
+					matches.push_back(temindex);
+					output << "用户ID:" << fri1->friendid << "    " << "用户名:" << m_network.m_users.getUser(temindex)->getname() << std::endl;
 					++count;
 				}
 				break;
@@ -157,7 +168,7 @@ void NetworkAnalyzer::commonFriends(const std::string& id1, const std::string& i
 		}
 		fri1 = fri1->next;
 	}
-	std::cout << "共同好友数量:" << count << std::endl;
+	output << "共同好友数量:" << count << std::endl;
 }
 //快速排序的划分函数
 int NetworkAnalyzer::partition(RecommendNode* arr, int low, int high)
@@ -429,6 +440,8 @@ int NetworkAnalyzer::divideCommunity(int* community)
 //GN算法实现
 void NetworkAnalyzer::girvanNewman(int targetCount)
 {
+	matches.clear();
+	groups.clear();
 	int usernum = m_network.getUsernum();
 	if (usernum <= 0)
 	{
@@ -439,12 +452,12 @@ void NetworkAnalyzer::girvanNewman(int targetCount)
 		return;
 	}
 	SocialNetwork tempm_network(m_network);
-	NetworkAnalyzer tempAnalyzer(tempm_network);
+	NetworkAnalyzer tempAnalyzer(tempm_network, output);
 	int* community = new int[usernum]();
 	int begcount = tempAnalyzer.divideCommunity(community);
 	if (begcount > targetCount)
 	{
-		std::cout << "社区划分失败，目标社区数量小于当前连通分量数量"<< std::endl;
+		output << "社区划分失败，目标社区数量小于当前连通分量数量"<< std::endl;
 		delete[] community;
 		return;
 	}
@@ -478,13 +491,14 @@ void NetworkAnalyzer::girvanNewman(int targetCount)
 	}
 	if (begcount == targetCount)
 	{
-		std::cout << "\t\tGN社区发现分析结果\t\t" << std::endl;
+		output << "\t\tGN社区发现分析结果\t\t" << std::endl;
+		groups.assign(community, community + usernum);
 		tempAnalyzer.showCommunityResult(community, begcount);
 		showCommunityDensity(community, begcount);
 	}
 	else
 	{
-		std::cout << "社区划分失败，未能达到目标社区数量"<<std::endl;
+		output << "社区划分失败，未能达到目标社区数量"<<std::endl;
 	}
 	delete[] community;
 
@@ -499,25 +513,25 @@ void NetworkAnalyzer::showCommunityResult(const int* community,int communitycoun
 	int usernum = m_network.getUsernum();
 	int maxcount = 0;
 	int mincount = usernum;
-	std::cout << "用户总数: " << usernum << std::endl;
-	std::cout << "社区总数: " << communitycount << std::endl;
+	output << "用户总数: " << usernum << std::endl;
+	output << "社区总数: " << communitycount << std::endl;
 	for (int i = 0; i < communitycount; ++i)
 	{
 		int count = 0;
-		std::cout << "-----------社区" << i+1 << "----------------" << std::endl;
-		std::cout << "用户ID\t  " << " 用户名" << std::endl;
+		output << "-----------社区" << i+1 << "----------------" << std::endl;
+		output << "用户ID\t  " << " 用户名" << std::endl;
 		for (int j = 0; j < usernum; ++j)
 		{
 			if (community[j] == i)
 			{
 				User* user = m_network.m_users.getUser(j);
-				std::cout << user->getid() << "\t  " << user->getname() << std::endl;
+				output << user->getid() << "\t  " << user->getname() << std::endl;
 				++count;
 			}
 		}
-		std::cout << std::endl;
-		std::cout << "社区成员数量: " << count << std::endl;
-		std::cout << std::endl;
+		output << std::endl;
+		output << "社区成员数量: " << count << std::endl;
+		output << std::endl;
 		if (count > maxcount)
 		{
 			maxcount = count;
@@ -527,10 +541,10 @@ void NetworkAnalyzer::showCommunityResult(const int* community,int communitycoun
 			mincount = count;
 		}
 	}
-	std::cout << "------------统计信息---------------" << std::endl;
-	std::cout << "最大社区成员数量: " << maxcount << std::endl;
-	std::cout << "最小社区成员数量: " << mincount << std::endl;
-	std::cout << "平均社区成员数量: " << (double)usernum / communitycount << std::endl;
+	output << "------------统计信息---------------" << std::endl;
+	output << "最大社区成员数量: " << maxcount << std::endl;
+	output << "最小社区成员数量: " << mincount << std::endl;
+	output << "平均社区成员数量: " << (double)usernum / communitycount << std::endl;
 }
 //社区密度的展示与分析
 void NetworkAnalyzer::showCommunityDensity(const int* community, int communitycount)
@@ -541,7 +555,7 @@ void NetworkAnalyzer::showCommunityDensity(const int* community, int communityco
 	}
 	if (communitycount < 2)
 	{
-		std::cout << "不存在社区连接" << std::endl;
+		output << "不存在社区连接" << std::endl;
 		return;
 	}
 	int usernum = m_network.getUsernum();
@@ -578,11 +592,13 @@ void NetworkAnalyzer::showCommunityDensity(const int* community, int communityco
 				}
 			}
 			long long maxedge = 1LL * communitysize[i] * communitysize[j];
-			std::cout << "社区" << i + 1 << "--社区" << j + 1 << std::endl;
-			std::cout << "实际连接数量:" << edgecount << std::endl;
-			std::cout << "最大连接数量:" << maxedge << std::endl;
-			std::printf("社区连接密度: %.2f%%\n", 100.0 * edgecount / maxedge);
-			std::cout << std::endl;
+			output << "社区" << i + 1 << "--社区" << j + 1 << std::endl;
+			output << "实际连接数量:" << edgecount << std::endl;
+			output << "最大连接数量:" << maxedge << std::endl;
+			char density[64];
+			std::snprintf(density, sizeof(density), "社区连接密度: %.2f%%\n", 100.0 * edgecount / maxedge);
+			output << density;
+			output << std::endl;
 
 		}
 	}
@@ -592,6 +608,8 @@ void NetworkAnalyzer::showCommunityDensity(const int* community, int communityco
 //共同好友推荐函数
 void NetworkAnalyzer::recommendFriends(const std::string& id)
 {
+	matches.clear();
+	groups.clear();
 	int targetindex = m_network.findIndex(id);
 	if (targetindex == -1)
 	{
@@ -640,28 +658,29 @@ void NetworkAnalyzer::recommendFriends(const std::string& id)
 			++count;
 		}
 	}
-	std::cout << "当前用户:" << m_network.m_users.getUser(targetindex)->getname() << " 用户ID:" << id << std::endl;
+	output << "当前用户:" << m_network.m_users.getUser(targetindex)->getname() << " 用户ID:" << id << std::endl;
 	if (count != 0)
 	{
 		quickSort(recommend, 0, count - 1);
-		std::cout << "推荐可能认识的人如下:" << std::endl;
-		std::cout << std::endl;
+		output << "推荐可能认识的人如下:" << std::endl;
+		output << std::endl;
 		for (int i = 0; i < count; ++i)
 		{
-			std::cout << "推荐排名:" << i + 1 << std::endl;
-			std::cout << "用户ID:" << m_network.m_users.getUser(recommend[i].userindex)->getid() << std::endl;
-			std::cout << "用户名:" << m_network.m_users.getUser(recommend[i].userindex)->getname() << std::endl;
-			std::cout << "共同好友数量:" << recommend[i].score << std::endl;
-			std::cout << std::endl;
+			matches.push_back(recommend[i].userindex);
+			output << "推荐排名:" << i + 1 << std::endl;
+			output << "用户ID:" << m_network.m_users.getUser(recommend[i].userindex)->getid() << std::endl;
+			output << "用户名:" << m_network.m_users.getUser(recommend[i].userindex)->getname() << std::endl;
+			output << "共同好友数量:" << recommend[i].score << std::endl;
+			output << std::endl;
 		}
-		std::cout << std::endl;
-		std::cout << "共推荐" << count << "名用户" << std::endl;
+		output << std::endl;
+		output << "共推荐" << count << "名用户" << std::endl;
 	}
 	else
 	{
-		std::cout << "没有可能认识的人" << std::endl;
-		std::cout << std::endl;
-		std::cout << "共推荐0名用户" << std::endl;
+		output << "没有可能认识的人" << std::endl;
+		output << std::endl;
+		output << "共推荐0名用户" << std::endl;
 	}
 	delete[] exclude;
 	delete[] score;

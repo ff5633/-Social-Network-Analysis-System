@@ -410,7 +410,7 @@ SocialNetwork& SocialNetwork::operator=(const SocialNetwork& other)
 }
 
 //社交网络的广度优先搜索
-void SocialNetwork::BFS(const std::string& id)
+void SocialNetwork::BFS(const std::string& id, std::ostream& out)
 {
 	int index = findIndex(id);
 	if (index == -1)
@@ -425,7 +425,7 @@ void SocialNetwork::BFS(const std::string& id)
 	{
 		int front;
 		cq.dequeue(front);
-		cout << "用户ID:" << m_users.getUser(front)->getid() << " 用户名:" << m_users.getUser(front)->getname() << " 个人简介:" << m_users.getUser(front)->getoutline() << " 注册日期:" << m_users.getUser(front)->getregtime() << endl;
+		out << "用户ID:" << m_users.getUser(front)->getid() << " 用户名:" << m_users.getUser(front)->getname() << " 个人简介:" << m_users.getUser(front)->getoutline() << " 注册日期:" << m_users.getUser(front)->getregtime() << endl;
 		const FriendNode* temp = m_friends[front]->m_head->next;
 		while (temp)
 		{
@@ -442,10 +442,10 @@ void SocialNetwork::BFS(const std::string& id)
 	delete[] visited;
 }
 //社交网络的深度优先搜索辅助函数
-void SocialNetwork::DFSHelper(int index, int* visited)
+void SocialNetwork::DFSHelper(int index, int* visited, std::ostream& out)
 {
 	visited[index] = 1;
-	cout << "用户ID:" << m_users.getUser(index)->getid() << " 用户名:" << m_users.getUser(index)->getname() << " 个人简介:" << m_users.getUser(index)->getoutline() << " 注册日期:" << m_users.getUser(index)->getregtime() << endl;
+	out << "用户ID:" << m_users.getUser(index)->getid() << " 用户名:" << m_users.getUser(index)->getname() << " 个人简介:" << m_users.getUser(index)->getoutline() << " 注册日期:" << m_users.getUser(index)->getregtime() << endl;
 	FriendNode* temp = m_friends[index]->m_head->next;
 	while (temp)
 	{
@@ -453,13 +453,13 @@ void SocialNetwork::DFSHelper(int index, int* visited)
 		int friendindex = findIndex(friendid);
 		if (friendindex != -1 && visited[friendindex] == 0)
 		{
-			DFSHelper(friendindex, visited);
+			DFSHelper(friendindex, visited, out);
 		}
 		temp = temp->next;
 	}
 }
 //社交网络的深度优先搜索函数
-void SocialNetwork::DFS(const std::string& id)
+void SocialNetwork::DFS(const std::string& id, std::ostream& out)
 {
 	int index = findIndex(id);
 	if (index == -1)
@@ -467,6 +467,6 @@ void SocialNetwork::DFS(const std::string& id)
 		return;
 	}
 	int* visited = new int[m_users.getsize()]();
-	DFSHelper(index, visited);
+	DFSHelper(index, visited, out);
 	delete[]visited;
 }

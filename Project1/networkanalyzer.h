@@ -1,10 +1,14 @@
 #pragma once
 #include"socialnetwork.h"
+#include <iostream>
+#include <vector>
 
 class NetworkAnalyzer
 {
 private:
 	SocialNetwork& m_network;
+    std::ostream& output;
+    int currentGroup = 0;
 	void componentDFS(int index, int* visited, int& count);
 	struct RecommendNode
 	{
@@ -36,7 +40,11 @@ private:
 	void showCommunityResult(const int* community, int communitycount);
 	void showCommunityDensity(const int* community, int communitycount);
 public:
-	NetworkAnalyzer(SocialNetwork& network): m_network(network){}
+	// 界面每次查询新建分析器。控制台仍默认输出到 cout。
+    std::vector<int> matches; // 路径顺序、共同好友或推荐排名
+    std::vector<int> groups;  // 按用户下标记录所属分量或社区
+    NetworkAnalyzer(SocialNetwork& network, std::ostream& out = std::cout)
+        : m_network(network), output(out) {}
 	void shortestPath(const std::string& startid, const std::string& endid);
 	void connectedComponents();
 	void commonFriends(const std::string& id1, const std::string& id2);

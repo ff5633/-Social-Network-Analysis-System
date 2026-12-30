@@ -2,6 +2,7 @@
 #include"userlist.h"
 #include"cyclequeue.h"
 #include<string>
+#include<iostream>
 #include"tools.h"
 
 //链表朋友节点
@@ -21,7 +22,7 @@ private:
 	Userlist m_users;
 	FriendList** m_friends;
 	int m_capacity;
-	void DFSHelper(int index, int* visited);
+	void DFSHelper(int index, int* visited, std::ostream& out);
 public:
 	SocialNetwork() : m_friends(new FriendList* [10]()), m_capacity(10) {}
 	SocialNetwork(const SocialNetwork& other);
@@ -45,8 +46,8 @@ public:
 	bool getFriendAt(int index, int k, std::string& friendid, std::time_t& addtime) const;
 	void showFriends(const std::string& id);
 	int getEdgeCount() const;
-	void BFS(const std::string& id);
-	void DFS(const std::string& id);
+	void BFS(const std::string& id, std::ostream& out = std::cout);
+	void DFS(const std::string& id, std::ostream& out = std::cout);
 };
 
 //朋友链表类,用于操作邻接表中的节点
