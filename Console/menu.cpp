@@ -3,6 +3,9 @@
 #include <stdlib.h>
 #include <errno.h>
 #include "menu.h"
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #define ID_SIZE 256
 #define NAME_SIZE 256
@@ -17,6 +20,42 @@ static int readLine(const char* prompt, char* text, int size)
 	{
 		printf("%s", prompt);
 		fflush(stdout);
+#ifdef _WIN32
+		// 直接读取 Windows 控制台的宽字符，避免中文经过本地代码页。
+		HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
+		DWORD mode;
+		if (GetConsoleMode(input, &mode))
+		{
+			wchar_t line[OUTLINE_SIZE + 2];
+			DWORD used = 0;
+			int tooLong = 0;
+			for (;;)
+			{
+				wchar_t part[256];
+				DWORD count = 0;
+				if (!ReadConsoleW(input, part, 256, &count, NULL) || !count)
+					return 0;
+				for (DWORD i = 0; i < count; ++i)
+				{
+					if (part[i] == L'\r' || part[i] == L'\n')
+						continue;
+					if (used < OUTLINE_SIZE)
+						line[used++] = part[i];
+					else
+						tooLong = 1;
+				}
+				if (part[count - 1] == L'\n')
+					break;
+			}
+			line[used] = L'\0';
+			if (!tooLong && WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS,
+				line, -1, text, size, NULL, NULL) > 0)
+				return 1;
+			puts("输入过长或包含无效字符，请重新输入。");
+			continue;
+		}
+#endif
+		// 文件或管道重定向时按原方式读取 UTF-8。
 		if (fgets(text, size, stdin) == NULL)
 			return 0;
 
